@@ -1,0 +1,2075 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Yogic Software — Support Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0f1b35;--navy2:#1a2d52;--blue:#2563eb;--blue-l:#3b82f6;
+  --cyan:#06b6d4;--gold:#f59e0b;--green:#10b981;--red:#ef4444;
+  --orange:#f97316;--purple:#8b5cf6;--pink:#ec4899;--teal:#14b8a6;
+  --g50:#f8fafc;--g100:#f1f5f9;--g200:#e2e8f0;--g300:#cbd5e1;
+  --g400:#94a3b8;--g600:#475569;--g800:#1e293b;--white:#fff;
+  --font:'Plus Jakarta Sans',sans-serif;--mono:'JetBrains Mono',monospace;
+  --sh:0 2px 16px rgba(15,27,53,.1);--sh2:0 8px 40px rgba(15,27,53,.18);
+  --r:12px;--r2:8px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:var(--font);background:#edf2fb;color:var(--g800);min-height:100vh;}
+
+/* LOGIN */
+#loginScreen{position:fixed;inset:0;background:linear-gradient(135deg,var(--navy),#1e3a6e);z-index:9999;display:flex;align-items:center;justify-content:center;}
+.lc{background:white;border-radius:20px;padding:44px;width:400px;max-width:95vw;box-shadow:var(--sh2);text-align:center;}
+.lc-logo{font-size:48px;margin-bottom:12px;}
+.lc h2{font-size:21px;font-weight:800;color:var(--navy);margin-bottom:4px;}
+.lc p{font-size:12.5px;color:var(--g400);margin-bottom:24px;}
+.login-err{color:var(--red);font-size:12px;margin-top:8px;background:#fee2e2;padding:7px 11px;border-radius:6px;display:none;}
+
+/* SIDEBAR */
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:242px;background:var(--navy);display:flex;flex-direction:column;z-index:100;box-shadow:4px 0 20px rgba(0,0,0,.14);}
+.sl{padding:20px 17px 15px;border-bottom:1px solid rgba(255,255,255,.08);}
+.sl-row{display:flex;align-items:center;gap:10px;}
+.sl-ic{width:36px;height:36px;background:linear-gradient(135deg,var(--blue),var(--cyan));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.sl h1{font-size:12.5px;font-weight:800;color:white;line-height:1.2;}
+.sl p{font-size:9.5px;color:var(--g400);margin-top:1px;}
+.ss{padding:14px 11px 4px;}
+.sl-lbl{font-size:9px;font-weight:700;color:var(--g400);letter-spacing:.1em;text-transform:uppercase;padding:0 8px 7px;}
+.nav{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--r2);cursor:pointer;transition:all .16s;font-size:12px;font-weight:600;color:var(--g400);margin-bottom:1px;}
+.nav:hover{background:rgba(255,255,255,.06);color:white;}
+.nav.active{background:rgba(37,99,235,.22);color:var(--blue-l);}
+.nav .ni{font-size:14px;width:17px;text-align:center;flex-shrink:0;}
+.nav .bc{margin-left:auto;background:var(--red);color:white;font-size:9px;font-weight:700;padding:1px 5px;border-radius:99px;}
+.sb{margin-top:auto;padding:11px;border-top:1px solid rgba(255,255,255,.08);}
+.ub{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--r2);background:rgba(255,255,255,.05);}
+.uav{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--purple));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:white;flex-shrink:0;overflow:hidden;}
+.uav img{width:100%;height:100%;object-fit:cover;}
+.un{font-size:11.5px;font-weight:700;color:white;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ur{font-size:9.5px;color:var(--g400);}
+.lob{margin-top:6px;width:100%;padding:6px;border-radius:var(--r2);border:1px solid rgba(255,255,255,.1);background:transparent;color:var(--g400);font-family:var(--font);font-size:11px;cursor:pointer;transition:all .2s;}
+.lob:hover{background:rgba(239,68,68,.15);color:#fca5a5;border-color:rgba(239,68,68,.3);}
+
+/* MAIN */
+.main{margin-left:242px;min-height:100vh;}
+.topbar{background:white;border-bottom:1px solid var(--g200);padding:0 24px;height:58px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;box-shadow:0 1px 5px rgba(0,0,0,.05);}
+.tb-title{font-size:15px;font-weight:800;color:var(--navy);}
+.tb-date{font-size:10.5px;color:var(--g400);font-family:var(--mono);background:var(--g100);padding:3px 8px;border-radius:5px;}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:7px 14px;border-radius:var(--r2);font-family:var(--font);font-size:12px;font-weight:700;cursor:pointer;border:none;transition:all .18s;}
+.btn-primary{background:var(--blue);color:white;}.btn-primary:hover{background:#1d4ed8;transform:translateY(-1px);box-shadow:0 3px 10px rgba(37,99,235,.3);}
+.btn-ghost{background:transparent;color:var(--g600);border:1.5px solid var(--g200);}.btn-ghost:hover{background:var(--g100);}
+.btn-danger{background:#fee2e2;color:var(--red);}.btn-danger:hover{background:#fecaca;}
+.btn-success{background:#dcfce7;color:#15803d;}.btn-success:hover{background:#bbf7d0;}
+.btn-warn{background:#fef9c3;color:#92400e;}
+.btn-hr{background:linear-gradient(135deg,var(--purple),var(--pink));color:white;}.btn-hr:hover{opacity:.9;transform:translateY(-1px);}
+.btn-sm{padding:5px 11px;font-size:11.5px;}.btn-xs{padding:3px 7px;font-size:10.5px;}
+
+/* VIEWS */
+.view{display:none;padding:24px;}.view.active{display:block;}
+
+/* KPI */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:11px;margin-bottom:18px;}
+.kpi{background:white;border-radius:var(--r);padding:15px 16px;box-shadow:var(--sh);border-left:4px solid transparent;transition:transform .18s;position:relative;overflow:hidden;}
+.kpi:hover{transform:translateY(-2px);}
+.kpi.blue{border-color:var(--blue);}.kpi.green{border-color:var(--green);}.kpi.gold{border-color:var(--gold);}
+.kpi.red{border-color:var(--red);}.kpi.orange{border-color:var(--orange);}.kpi.purple{border-color:var(--purple);}
+.kpi.cyan{border-color:var(--cyan);}.kpi.pink{border-color:var(--pink);}.kpi.teal{border-color:var(--teal);}
+.kpi-label{font-size:10px;font-weight:700;color:var(--g400);letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px;}
+.kpi-val{font-size:26px;font-weight:800;color:var(--navy);line-height:1;font-family:var(--mono);}
+.kpi-icon{position:absolute;right:10px;top:10px;font-size:22px;opacity:.1;}
+
+/* CARD */
+.card{background:white;border-radius:var(--r);padding:18px;box-shadow:var(--sh);}
+.card-title{font-size:11px;font-weight:800;color:var(--navy);text-transform:uppercase;letter-spacing:.06em;margin-bottom:13px;padding-bottom:8px;border-bottom:1px solid var(--g100);}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px;}
+
+/* TOOLBAR */
+.toolbar{background:white;border-radius:var(--r);padding:11px 14px;margin-bottom:11px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;box-shadow:var(--sh);}
+.sw{flex:1;min-width:150px;display:flex;align-items:center;gap:6px;background:var(--g100);border-radius:var(--r2);padding:6px 11px;}
+.sw input{border:none;background:transparent;outline:none;font-family:var(--font);font-size:12px;width:100%;color:var(--g800);}
+.sel{padding:6px 9px;border-radius:var(--r2);border:1.5px solid var(--g200);background:white;font-family:var(--font);font-size:11.5px;color:var(--g600);cursor:pointer;outline:none;}
+.sel:focus{border-color:var(--blue);}
+
+/* TABLE */
+.tw{background:white;border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;}
+table{width:100%;border-collapse:collapse;}
+thead th{background:var(--navy);color:rgba(255,255,255,.85);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:10px 11px;text-align:left;white-space:nowrap;}
+tbody tr{border-bottom:1px solid var(--g100);transition:background .12s;}
+tbody tr:hover{background:#f8faff;}
+tbody tr:last-child{border-bottom:none;}
+td{padding:9px 11px;font-size:12px;vertical-align:middle;}
+.mono{font-family:var(--mono);font-size:11px;}
+.erow td{text-align:center;padding:38px;color:var(--g400);font-size:13px;}
+
+/* BADGES */
+.badge{display:inline-block;padding:2px 7px;border-radius:99px;font-size:10px;font-weight:700;white-space:nowrap;}
+.b-open{background:#fff3e0;color:#c2410c;}.b-progress{background:#fef9c3;color:#92400e;}
+.b-resolved{background:#dcfce7;color:#15803d;}.b-escalated{background:#fee2e2;color:#b91c1c;}
+.b-pending{background:#f3e8ff;color:#6d28d9;}.b-closed{background:#f1f5f9;color:#475569;}
+.b-del{background:#fee2e2;color:#b91c1c;animation:pulse 1.5s infinite;}
+.b-leave{background:#fef9c3;color:#92400e;}.b-approved{background:#dcfce7;color:#15803d;}
+.b-rejected{background:#fee2e2;color:#b91c1c;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.5;}}
+
+.pdot{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;}
+.dot{width:6px;height:6px;border-radius:50%;display:inline-block;}
+.dc{background:var(--red);}.dh{background:var(--orange);}.dm{background:var(--gold);}.dl{background:var(--green);}
+.chtag{display:inline-flex;align-items:center;gap:3px;padding:2px 6px;border-radius:5px;font-size:10.5px;font-weight:600;background:var(--g100);color:var(--g600);}
+
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(15,27,53,.55);z-index:999;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .2s;}
+.overlay.open{opacity:1;pointer-events:all;}
+.modal{background:white;border-radius:13px;width:680px;max-width:96vw;max-height:92vh;overflow-y:auto;box-shadow:0 20px 70px rgba(0,0,0,.22);transform:translateY(18px) scale(.97);transition:transform .2s;}
+.overlay.open .modal{transform:translateY(0) scale(1);}
+.mhdr{padding:18px 22px 13px;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,var(--navy),var(--navy2));border-radius:13px 13px 0 0;}
+.mt{font-size:14.5px;font-weight:800;color:white;}
+.mx{width:27px;height:27px;border-radius:50%;border:none;background:rgba(255,255,255,.1);color:white;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.mx:hover{background:rgba(255,255,255,.2);}
+.mbody{padding:18px 22px;}
+.mfoot{padding:11px 22px 18px;display:flex;gap:8px;justify-content:flex-end;border-top:1px solid var(--g100);}
+
+.fg{display:flex;flex-direction:column;gap:4px;}
+.fl{font-size:10px;font-weight:700;color:var(--g600);text-transform:uppercase;letter-spacing:.05em;}
+.fc{padding:8px 11px;border-radius:var(--r2);border:1.5px solid var(--g200);background:var(--g50);font-family:var(--font);font-size:12.5px;color:var(--g800);outline:none;transition:border-color .2s;}
+.fc:focus{border-color:var(--blue);background:white;}
+.fc.err{border-color:var(--red);}
+.fc:disabled{background:var(--g100);color:var(--g600);cursor:not-allowed;}
+textarea.fc{resize:vertical;min-height:60px;}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px;}
+.full{grid-column:1/-1;}
+.req{color:var(--red);}
+
+/* PHOTO */
+.phwrap{position:relative;width:80px;height:80px;border-radius:50%;border:2px dashed var(--g200);display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;background:var(--g50);transition:border-color .2s;}
+.phwrap:hover{border-color:var(--blue);}
+.phwrap img{width:100%;height:100%;object-fit:cover;display:none;}
+.phwrap img.has{display:block;}
+.phover{position:absolute;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s;}
+.phwrap:hover .phover{opacity:1;}
+.phpl{font-size:28px;color:var(--g300);}
+
+/* FRP */
+.frp-bar{background:linear-gradient(135deg,#0f1b35,#1a3a6e);border-radius:var(--r);padding:14px 20px;margin-bottom:18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+.frp-lbl{font-size:10.5px;font-weight:700;color:rgba(255,255,255,.55);letter-spacing:.08em;text-transform:uppercase;}
+.frp-val{font-family:var(--mono);font-size:19px;font-weight:700;color:#f59e0b;letter-spacing:.1em;flex:1;min-width:100px;}
+.frp-meta{font-size:10.5px;color:rgba(255,255,255,.35);}
+
+/* LEAVE BANNER */
+.leave-banner{background:linear-gradient(135deg,#7c3aed,#db2777);border-radius:var(--r);padding:13px 18px;margin-bottom:16px;}
+.leave-banner-title{font-size:11px;font-weight:700;color:rgba(255,255,255,.65);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;}
+.leave-chip{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.15);border-radius:99px;padding:5px 12px;margin:3px;font-size:12px;font-weight:600;color:white;}
+.leave-chip.mine{background:rgba(255,255,255,.3);border:1.5px solid rgba(255,255,255,.5);}
+
+/* ID CARD */
+.idc{width:310px;border-radius:14px;overflow:hidden;box-shadow:var(--sh2);background:white;margin:0 auto;}
+.idc-hdr{background:linear-gradient(135deg,#0f1b35,#1e4080);padding:20px 18px 16px;text-align:center;color:white;}
+.idc-co{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;opacity:.6;margin-bottom:10px;}
+.idc-av{width:66px;height:66px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--purple));display:flex;align-items:center;justify-content:center;font-size:27px;font-weight:800;color:white;margin:0 auto 9px;border:2.5px solid rgba(255,255,255,.2);overflow:hidden;}
+.idc-av img{width:100%;height:100%;object-fit:cover;}
+.idc-nm{font-size:17px;font-weight:800;}
+.idc-id{font-family:var(--mono);font-size:11px;opacity:.6;margin-top:2px;}
+.idc-body{padding:14px 18px;}
+.idc-row{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--g100);font-size:12px;}
+.idc-row:last-child{border-bottom:none;}
+.idc-row .ll{color:var(--g400);font-weight:600;}.idc-row .vv{font-weight:700;color:var(--g800);}
+.idc-foot{background:var(--g50);padding:8px 18px;text-align:center;font-size:9px;color:var(--g400);font-family:var(--mono);}
+
+/* BARS */
+.bwrap{margin-bottom:9px;}
+.blbl{display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:2px;}
+.btrack{height:6px;background:var(--g100);border-radius:99px;overflow:hidden;}
+.bfill{height:100%;border-radius:99px;transition:width .5s ease;}
+
+/* NUMBER ASSIGNMENT */
+.na-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;}
+.na-card{background:white;border-radius:var(--r);padding:16px;box-shadow:var(--sh);border-top:3px solid var(--blue);}
+.na-emp{font-size:13px;font-weight:800;color:var(--navy);margin-bottom:4px;}
+.na-num{font-family:var(--mono);font-size:18px;font-weight:700;color:var(--blue);}
+.na-lbl{font-size:11px;color:var(--g400);}
+
+/* TOAST */
+.toast{position:fixed;bottom:18px;right:18px;background:var(--navy);color:white;padding:11px 15px;border-radius:var(--r2);font-size:12px;font-weight:600;box-shadow:var(--sh2);z-index:9999;transform:translateY(80px);opacity:0;transition:all .26s;display:flex;align-items:center;gap:6px;}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast.ok{border-left:3px solid var(--green);}.toast.err{border-left:3px solid var(--red);}.toast.warn{border-left:3px solid var(--gold);}
+
+.emp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:12px;}
+.ec{background:white;border-radius:var(--r);padding:16px;box-shadow:var(--sh);display:flex;align-items:center;gap:11px;}
+.eav{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--purple));display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;color:white;flex-shrink:0;overflow:hidden;}
+.eav img{width:100%;height:100%;object-fit:cover;}
+.ei .nm{font-size:13px;font-weight:800;color:var(--navy);}
+.ei .eid{font-size:10px;font-family:var(--mono);color:var(--g400);}
+.ei .ed{font-size:11px;color:var(--g600);}
+.eacts{display:flex;flex-direction:column;gap:4px;margin-left:auto;}
+
+.odot{width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block;margin-right:3px;box-shadow:0 0 0 2px rgba(16,185,129,.22);}
+
+.ig-row{background:white;border-radius:var(--r2);padding:13px 15px;margin-bottom:7px;box-shadow:0 1px 5px rgba(0,0,0,.05);display:flex;align-items:flex-start;gap:10px;}
+.ig-cat{font-size:10.5px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.05em;}
+.ig-sub{font-size:13px;font-weight:700;color:var(--navy);margin:2px 0;}
+.ig-meta{font-size:11.5px;color:var(--g400);}
+.ig-resp{font-size:11.5px;color:var(--g600);margin-top:2px;}
+
+@media(max-width:900px){
+  .sidebar{width:56px;}.sl h1,.sl p,.nav span:not(.ni),.un,.ur,.lob{display:none;}
+  .nav{justify-content:center;}.main{margin-left:56px;}
+  .two-col{grid-template-columns:1fr;}.fgrid{grid-template-columns:1fr;}
+}
+
+/* NOTIFICATIONS */
+.notif-bell{position:relative;cursor:pointer;font-size:20px;padding:4px;}
+.notif-count{position:absolute;top:-4px;right:-4px;background:var(--red);color:white;font-size:9px;font-weight:700;padding:1px 4px;border-radius:99px;min-width:15px;text-align:center;}
+.notif-panel{position:fixed;right:16px;top:66px;width:340px;background:white;border-radius:var(--r);box-shadow:var(--sh2);z-index:200;max-height:420px;overflow-y:auto;display:none;}
+.notif-panel.open{display:block;}
+.notif-hdr{padding:12px 16px;font-size:12px;font-weight:800;color:var(--navy);border-bottom:1px solid var(--g100);display:flex;justify-content:space-between;align-items:center;}
+.notif-item{padding:11px 16px;border-bottom:1px solid var(--g100);cursor:pointer;transition:background .15s;}
+.notif-item:hover{background:var(--g50);}
+.notif-item.unread{background:#eff6ff;}
+.notif-title{font-size:12.5px;font-weight:700;color:var(--navy);}
+.notif-msg{font-size:11.5px;color:var(--g600);margin-top:2px;}
+.notif-time{font-size:10px;color:var(--g400);margin-top:2px;}
+
+/* CUSTOMER AUTOFILL */
+.cust-suggestions{position:absolute;background:white;border:1.5px solid var(--g200);border-radius:var(--r2);box-shadow:var(--sh);z-index:999;max-height:200px;overflow-y:auto;width:100%;}
+.cust-sug-item{padding:9px 13px;cursor:pointer;font-size:12.5px;border-bottom:1px solid var(--g100);}
+.cust-sug-item:hover{background:var(--g50);}
+.cust-sug-name{font-weight:700;color:var(--navy);}
+.cust-sug-meta{font-size:11px;color:var(--g400);}
+
+/* RATING STARS */
+.star-rating{display:flex;gap:4px;margin-top:6px;}
+.star{font-size:22px;cursor:pointer;opacity:.3;transition:all .15s;}
+.star.active{opacity:1;}
+.star:hover{transform:scale(1.2);}
+
+/* FRP SPLIT */
+.frp-split{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+.frp-field{display:flex;flex-direction:column;gap:2px;}
+.frp-field-lbl{font-size:9.5px;font-weight:700;color:rgba(255,255,255,.5);letter-spacing:.08em;text-transform:uppercase;}
+.frp-field-val{font-family:var(--mono);font-size:16px;font-weight:700;color:#f59e0b;letter-spacing:.08em;}
+.frp-copy-single{padding:4px 10px;border-radius:5px;border:none;background:rgba(245,158,11,.15);color:#f59e0b;font-size:11px;font-weight:700;cursor:pointer;}
+.frp-copy-both{padding:5px 12px;border-radius:6px;border:none;background:rgba(245,158,11,.2);color:#f59e0b;font-size:11.5px;font-weight:700;cursor:pointer;}
+
+/* TODAY NUMBER BADGE */
+.my-number-badge{background:linear-gradient(135deg,var(--blue),var(--cyan));border-radius:var(--r);padding:14px 20px;margin-bottom:16px;display:flex;align-items:center;gap:14px;}
+.my-number-badge .num{font-family:var(--mono);font-size:28px;font-weight:800;color:white;}
+.my-number-badge .lbl{font-size:11px;color:rgba(255,255,255,.7);}
+
+/* ASSIGN TASK */
+.assign-section{background:var(--g50);border-radius:var(--r2);padding:12px;margin-top:10px;border:1.5px solid var(--g200);}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="lc">
+    <div class="lc-logo">🎧</div>
+    <h2>Yogic Software</h2>
+    <p>Customer Support Task Manager</p>
+    <div class="fg" style="text-align:left;margin-bottom:10px">
+      <label class="fl">Username</label>
+      <input class="fc" id="li-user" placeholder="Enter your username">
+    </div>
+    <div class="fg" style="text-align:left;margin-bottom:16px">
+      <label class="fl">Password <span style="font-size:10px;color:var(--orange)">(Case Sensitive)</span></label>
+      <input class="fc" id="li-pass" type="password" placeholder="Enter password (Aa sensitive)">
+    </div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;padding:11px;font-size:13.5px" onclick="doLogin()">Login →</button>
+    <div class="login-err" id="loginErr"></div>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sl"><div class="sl-row"><div class="sl-ic">🎧</div><div><h1>Support Tracker</h1><p>Yogic Software Pvt Ltd</p></div></div></div>
+  <div class="ss">
+    <div class="sl-lbl">Menu</div>
+    <div class="nav active" id="nav-dashboard" onclick="sw('dashboard',this)"><span class="ni">📊</span><span>Dashboard</span></div>
+    <div class="nav" id="nav-tasks" onclick="sw('tasks',this)"><span class="ni">📋</span><span>Task Log</span></div>
+    <div class="nav" id="nav-allTasks" onclick="sw('allTasks',this)"><span class="ni">🗂️</span><span>All Tasks</span></div>
+    <div class="nav" id="nav-myTasks" onclick="sw('myTasks',this)"><span class="ni">👤</span><span>My Tasks</span></div>
+    <div class="nav emp-only" id="nav-numbers" onclick="sw('numbers',this)"><span class="ni">📱</span><span>My Number</span></div>
+    <div class="nav" id="nav-leaves" onclick="sw('leaves',this)"><span class="ni">🌿</span><span>Leaves</span></div>
+    <div class="nav" id="nav-inactive" onclick="sw('inactive',this)"><span class="ni">🔕</span><span>Inactive Cases</span></div>
+    <div class="nav" id="nav-ref" onclick="sw('ref',this)"><span class="ni">📖</span><span>Issue Guide</span></div>
+    <!-- MASTER/HR ONLY -->
+    <div class="nav master-only" id="nav-master" onclick="sw('master',this)" style="display:none"><span class="ni">👑</span><span>Master Dashboard</span><span class="bc" id="pendingDelCount" style="display:none">!</span></div>
+    <div class="nav master-only" id="nav-employees" onclick="sw('employees',this)" style="display:none"><span class="ni">👥</span><span>Employees</span></div>
+    <div class="nav master-only" id="nav-numMgmt" onclick="sw('numMgmt',this)" style="display:none"><span class="ni">🔢</span><span>Number Management</span></div>
+    <div class="nav master-only" id="nav-customers" onclick="sw('customers',this)" style="display:none"><span class="ni">👥</span><span>Customer DB</span></div>
+    <div class="nav master-only" id="nav-sessions" onclick="sw('sessions',this)" style="display:none"><span class="ni">🕐</span><span>Login / Logout</span></div>
+  </div>
+  <div class="sb">
+    <div class="ub"><div class="uav" id="sAv">?</div><div style="flex:1;min-width:0"><div class="un" id="sNm">—</div><div class="ur" id="sRl">—</div></div></div>
+    <button class="lob" onclick="doLogout()">⇠ Logout</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:11px">
+      <span class="tb-title" id="topTitle">Dashboard</span>
+      <span class="tb-date" id="topDate"></span>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="notif-bell" onclick="toggleNotifPanel()" id="notifBell">🔔<span class="notif-count" id="notifCount" style="display:none">0</span></div>
+      <div id="topbarActions" style="display:flex;gap:7px"></div>
+    </div>
+    <div class="notif-panel" id="notifPanel">
+      <div class="notif-hdr"><span>🔔 Notifications</span><button class="btn btn-ghost btn-xs" onclick="markAllRead()">Mark all read</button></div>
+      <div id="notifList"></div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="view active" id="view-dashboard">
+    <div class="frp-bar" id="frpBar">
+      <div><div class="frp-lbl">Today's FRP ID Pass</div>
+        <div class="frp-split" id="frpSplit">
+          <div class="frp-field"><span class="frp-field-lbl">Mail ID</span><span class="frp-field-val" id="frpUserVal">—</span></div>
+          <button class="frp-copy-single" onclick="copyFrpField('user')" id="frpCopyUser" style="display:none">📋 Copy ID</button>
+          <div style="width:1px;background:rgba(255,255,255,.15);height:32px"></div>
+          <div class="frp-field"><span class="frp-field-lbl">Password</span><span class="frp-field-val" id="frpPassVal">—</span></div>
+          <button class="frp-copy-single" onclick="copyFrpField('pass')" id="frpCopyPass" style="display:none">📋 Copy Pass</button>
+          <button class="frp-copy-both" onclick="copyFrpBoth()" id="frpCopyBoth" style="display:none">📋 Copy Both</button>
+        </div>
+        <div class="frp-meta" id="frpMeta"></div></div>
+      <button style="padding:6px 11px;border-radius:6px;border:1px solid rgba(255,255,255,.15);background:transparent;color:rgba(255,255,255,.6);font-family:var(--font);font-size:11.5px;cursor:pointer;" onclick="openModal('frpModal')">✏️ Set FRP</button>
+    </div>
+    <!-- TODAY'S LEAVE BANNER -->
+    <div id="leaveBanner" style="display:none" class="leave-banner">
+      <div class="leave-banner-title">🌿 On Leave Today</div>
+      <div id="leaveChips"></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+      <label style="font-size:12px;font-weight:700;color:var(--g600)">Date:</label>
+      <input type="date" class="sel" id="d-date" onchange="loadDash()">
+      <button class="btn btn-ghost btn-sm" onclick="document.getElementById('d-date').value='';loadDash()">All</button>
+    </div>
+    <div class="kpi-grid" id="dashKpi"></div>
+    <div class="two-col">
+      <div class="card"><div class="card-title">📞 Channels</div><div id="dashCh"></div></div>
+      <div class="card"><div class="card-title">🎯 Priority</div><div id="dashPri"></div></div>
+    </div>
+    <div class="two-col">
+      <div class="card"><div class="card-title">📊 SLA</div><div id="dashSla"></div></div>
+      <div class="card"><div class="card-title">🕐 Recent</div><div id="dashRecent"></div></div>
+    </div>
+  </div>
+
+  <!-- TASK LOG -->
+  <div class="view" id="view-tasks">
+    <div class="toolbar">
+      <div class="sw"><span>🔍</span><input id="t-s" placeholder="Search ticket, customer…" oninput="filterTasks()"></div>
+      <input class="sel" id="t-nm" placeholder="Customer name…" oninput="filterTasks()" style="width:120px">
+      <select class="sel" id="t-st" onchange="filterTasks()"><option value="">All Status</option><option>Open</option><option>In Progress</option><option>Pending Customer</option><option>Resolved</option><option>Closed</option><option>Escalated</option></select>
+      <select class="sel" id="t-ch" onchange="filterTasks()"><option value="">All Channels</option><option>Phone</option><option>Chat</option><option>Email</option><option>WhatsApp</option><option>Social Media</option><option>Walk-in</option></select>
+      <select class="sel" id="t-pr" onchange="filterTasks()"><option value="">All Priority</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option></select>
+      <input type="date" class="sel" id="t-dt" onchange="filterTasks()">
+      <button class="btn btn-ghost btn-sm" onclick="clearTF()">Clear</button>
+      <button class="btn btn-success btn-sm" onclick="exportExcel('tasks')">📥 Excel</button>
+    </div>
+    <div class="tw"><table>
+      <thead><tr><th>#</th><th>Ticket ID</th><th>Date/Time</th><th>Created By</th><th>Channel</th><th>Customer</th><th>Category</th><th>Priority</th><th>Status</th><th>SLA</th><th>CSAT</th><th>Actions</th></tr></thead>
+      <tbody id="tasksTbody"></tbody>
+    </table></div>
+  </div>
+
+  <!-- ALL TASKS (unified) -->
+  <div class="view" id="view-allTasks">
+    <div class="toolbar">
+      <div class="sw"><span>🔍</span><input id="at-s" placeholder="Search all tasks…" oninput="filterAllTasks()"></div>
+      <select class="sel" id="at-status" onchange="filterAllTasks()">
+        <option value="">All Statuses</option>
+        <option>Open</option><option>In Progress</option><option>Pending</option>
+        <option>Resolved</option><option>Escalated</option><option>Closed</option>
+      </select>
+      <select class="sel" id="at-type" onchange="filterAllTasks()">
+        <option value="">All Types</option>
+        <option value="ticket">Tickets</option>
+        <option value="assigned">Assigned Tasks</option>
+      </select>
+      <input type="date" class="sel" id="at-dt" onchange="filterAllTasks()">
+      <button class="btn btn-ghost btn-sm" onclick="clearATFilters()">Clear</button>
+      <button class="btn btn-success btn-sm" onclick="exportExcel('allTasks')">📥 Excel</button>
+    </div>
+    <!-- Status quick filter chips -->
+    <div style="display:flex;gap:7px;margin-bottom:12px;flex-wrap:wrap">
+      <button class="btn btn-sm" style="background:#fff3e0;color:#c2410c" onclick="quickFilter('Open')">📂 Open</button>
+      <button class="btn btn-sm" style="background:#fef9c3;color:#92400e" onclick="quickFilter('In Progress')">🔄 In Progress</button>
+      <button class="btn btn-sm" style="background:#dcfce7;color:#15803d" onclick="quickFilter('Resolved')">✅ Resolved</button>
+      <button class="btn btn-sm" style="background:#fee2e2;color:#b91c1c" onclick="quickFilter('Escalated')">🚨 Escalated</button>
+      <button class="btn btn-sm" style="background:var(--g100);color:var(--g600)" onclick="quickFilter('')">All</button>
+    </div>
+    <div class="tw"><table>
+      <thead><tr><th>#</th><th>Type</th><th>ID/Title</th><th>Date</th><th>Created/Assigned By</th><th>Assigned To</th><th>Customer/Description</th><th>Category</th><th>Priority</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody id="allTasksTbody"></tbody>
+    </table></div>
+  </div>
+
+  <!-- MY TASKS -->
+  <div class="view" id="view-myTasks">
+    <div class="toolbar">
+      <div class="sw"><span>🔍</span><input id="my-s" placeholder="Search…" oninput="filterMyTasks()"></div>
+      <select class="sel" id="my-st" onchange="filterMyTasks()"><option value="">All Status</option><option>Open</option><option>In Progress</option><option>Resolved</option><option>Escalated</option></select>
+      <input type="date" class="sel" id="my-dt" onchange="filterMyTasks()">
+      <button class="btn btn-success btn-sm" onclick="exportExcel('mine')">📥 My Excel</button>
+    </div>
+    <div class="tw"><table>
+      <thead><tr><th>#</th><th>Ticket ID</th><th>Date</th><th>Channel</th><th>Customer</th><th>Category</th><th>Priority</th><th>Status</th><th>SLA</th><th>CSAT</th><th>Actions</th></tr></thead>
+      <tbody id="myTbody"></tbody>
+    </table></div>
+  </div>
+
+  <!-- MY NUMBER -->
+  <div class="view" id="view-numbers">
+    <div class="card" style="max-width:500px;margin:0 auto">
+      <div class="card-title">📱 Today's Number Assignment</div>
+      <p style="font-size:13px;color:var(--g600);margin-bottom:18px">Select which number is assigned to you today. This updates your entry for everyone to see.</p>
+      <div class="fg" style="margin-bottom:14px">
+        <label class="fl">Date</label>
+        <input type="date" class="fc" id="na-date" onchange="loadMyAssignment()">
+      </div>
+      <div class="fg" style="margin-bottom:18px">
+        <label class="fl">Select Your Number <span class="req">*</span></label>
+        <select class="fc" id="na-num"><option value="">— Select a number —</option></select>
+      </div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="saveMyAssignment()">💾 Save My Number</button>
+      <div id="myAssignmentStatus" style="margin-top:12px;font-size:12.5px;color:var(--g400);text-align:center"></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <div class="card-title">📋 Today's Number Board</div>
+      <div class="na-grid" id="naGrid"></div>
+    </div>
+  </div>
+
+  <!-- LEAVES -->
+  <div class="view" id="view-leaves">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px">
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <div class="sw" style="background:white;border:1.5px solid var(--g200);max-width:250px"><span>🔍</span><input id="lv-s" placeholder="Search employee…" oninput="filterLeaves()"></div>
+        <input type="month" class="sel" id="lv-month" onchange="filterLeaves()">
+      </div>
+      <div style="display:flex;gap:7px">
+        <button class="btn btn-success btn-sm" onclick="exportExcel('leaves')">📥 Excel</button>
+        <button class="btn btn-hr master-only" onclick="openLeaveModal()" style="display:none">+ Add Leave</button>
+      </div>
+    </div>
+    <!-- My leave summary (for non-master) -->
+    <div id="myLeaveSummary" class="card" style="margin-bottom:14px;display:none">
+      <div class="card-title">📅 My Leave Summary This Month</div>
+      <div id="myLeaveCalendar"></div>
+    </div>
+    <div class="tw"><table>
+      <thead><tr><th>#</th><th>Employee</th><th>From</th><th>To</th><th>Days</th><th>Type</th><th>Reason</th><th>Status</th><th>Added By</th><th id="lv-act-th">Actions</th></tr></thead>
+      <tbody id="leavesTbody"></tbody>
+    </table></div>
+  </div>
+
+  <!-- INACTIVE -->
+  <div class="view" id="view-inactive">
+    <div style="display:flex;justify-content:flex-end;gap:7px;margin-bottom:11px">
+      <button class="btn btn-success btn-sm" onclick="exportExcel('inactive')">📥 Excel</button>
+      <button class="btn btn-primary btn-sm" onclick="openInactiveModal()">+ Add Inactive</button>
+    </div>
+    <div class="toolbar">
+      <div class="sw"><span>🔍</span><input id="ic-s" placeholder="Code, IMEI, name…" oninput="filterInactive()"></div>
+      <input type="date" class="sel" id="ic-dt" onchange="filterInactive()">
+      <button class="btn btn-ghost btn-sm" onclick="document.getElementById('ic-s').value='';document.getElementById('ic-dt').value='';filterInactive()">Clear</button>
+    </div>
+    <div class="tw"><table>
+      <thead><tr><th>#</th><th>Code</th><th>IMEI 1</th><th>IMEI 2</th><th>Install Date</th><th>Reason</th><th>Inactive By</th><th>Date</th><th>Actions</th></tr></thead>
+      <tbody id="inactiveTbody"></tbody>
+    </table></div>
+  </div>
+
+  <!-- ISSUE GUIDE -->
+  <div class="view" id="view-ref">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+      <div class="sw" style="background:white;border:1.5px solid var(--g200);max-width:280px"><span>🔍</span><input id="ig-s" placeholder="Search guide…" oninput="filterGuide()"></div>
+      <span class="master-only" style="display:none"><button class="btn btn-primary btn-sm" onclick="openGuideModal()">+ Add Guide</button></span>
+    </div>
+    <div id="guideList"></div>
+  </div>
+
+  <!-- MASTER DASHBOARD -->
+  <div class="view" id="view-master">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+      <input type="date" class="sel" id="m-dt" onchange="loadMaster()">
+      <select class="sel" id="m-emp" onchange="loadMaster()"><option value="">All Employees</option></select>
+      <button class="btn btn-ghost btn-sm" onclick="document.getElementById('m-dt').value='';document.getElementById('m-emp').value='';loadMaster()">Reset</button>
+      <button class="btn btn-success btn-sm" onclick="exportExcel('master')">📥 Export All</button>
+    </div>
+    <div class="kpi-grid" id="masterKpi"></div>
+    <div class="two-col">
+      <div class="card"><div class="card-title">🚨 Delete Requests</div><div id="masterDel"></div></div>
+      <div class="card"><div class="card-title">👥 Employee Performance</div><div id="masterEmpPerf"></div></div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <div class="card-title">📋 All Tickets</div>
+      <div class="tw" style="box-shadow:none"><table>
+        <thead><tr><th>#</th><th>Ticket ID</th><th>Date</th><th>Created By</th><th>Assigned To</th><th>Customer</th><th>Category</th><th>Priority</th><th>Status</th><th>SLA</th><th>Actions</th></tr></thead>
+        <tbody id="masterTbody"></tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <!-- EMPLOYEES -->
+  <div class="view" id="view-employees">
+    <div style="display:flex;justify-content:flex-end;margin-bottom:14px">
+      <button class="btn btn-primary" onclick="openEmpModal()">+ Add Employee</button>
+    </div>
+    <div class="emp-grid" id="empGrid"></div>
+  </div>
+
+  <!-- NUMBER MANAGEMENT (master) -->
+  <div class="view" id="view-numMgmt">
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">📱 Available Numbers Pool</div>
+        <div style="display:flex;gap:8px;margin-bottom:14px">
+          <input class="fc" id="num-add-val" placeholder="Phone number" style="flex:1">
+          <input class="fc" id="num-add-lbl" placeholder="Label (optional)" style="flex:1">
+          <button class="btn btn-primary btn-sm" onclick="addNumber()">+ Add</button>
+        </div>
+        <div id="numbersList"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">📊 Today's Assignments</div>
+        <div style="margin-bottom:10px">
+          <input type="date" class="sel" id="nm-dt" onchange="loadAssignments()">
+        </div>
+        <div id="nmAssignments"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CUSTOMER DB -->
+  <div class="view" id="view-customers">
+    <div class="toolbar">
+      <div class="sw"><span>🔍</span><input id="cdb-s" placeholder="Search by name or phone…" oninput="filterCustomers()"></div>
+      <button class="btn btn-success btn-sm" onclick="exportExcel('customers')">📥 Excel</button>
+    </div>
+    <div class="tw"><table>
+      <thead><tr><th>#</th><th>Customer Name</th><th>Phone</th><th>Email</th><th>Tickets</th><th>Last Ticket</th><th>Behaviour Rating</th><th>Rating Note</th><th>Action</th></tr></thead>
+      <tbody id="customersTbody"></tbody>
+    </table></div>
+  </div>
+
+  <!-- SESSIONS -->
+  <div class="view" id="view-sessions">
+    <div class="toolbar">
+      <select class="sel" id="ses-emp" onchange="loadSessions()"><option value="">All Employees</option></select>
+      <input type="date" class="sel" id="ses-dt" onchange="loadSessions()">
+      <button class="btn btn-ghost btn-sm" onclick="document.getElementById('ses-emp').value='';document.getElementById('ses-dt').value='';loadSessions()">Reset</button>
+    </div>
+    <div class="tw"><table>
+      <thead><tr><th>#</th><th>Employee</th><th>Username</th><th>Login</th><th>Logout</th><th>Duration</th><th>Status</th></tr></thead>
+      <tbody id="sessionsTbody"></tbody>
+    </table></div>
+  </div>
+</div>
+
+<!-- TASK MODAL -->
+<div class="overlay" id="taskModal">
+  <div class="modal">
+    <div class="mhdr"><span class="mt" id="taskMT">Add New Ticket</span><button class="mx" onclick="closeModal('taskModal')">×</button></div>
+    <div class="mbody">
+      <div class="fgrid">
+        <div class="fg"><label class="fl">Ticket ID</label><input class="fc" id="f-tid" placeholder="TKT-XXXXXX"></div>
+        <div class="fg"><label class="fl">Date</label><input type="date" class="fc" id="f-date"></div>
+        <div class="fg"><label class="fl">Time</label><input type="time" class="fc" id="f-time"></div>
+        <div class="fg"><label class="fl">Channel</label><select class="fc" id="f-ch"><option>Phone</option><option>Chat</option><option>Email</option><option>WhatsApp</option><option>Social Media</option><option>Walk-in</option></select></div>
+        <div class="fg full" style="position:relative">
+          <label class="fl">Customer Name <span class="req">*</span></label>
+          <input class="fc" id="f-cust" placeholder="Type name or phone to auto-fill…" oninput="searchCustomer(this.value)" autocomplete="off">
+          <div class="cust-suggestions" id="custSuggestions" style="display:none"></div>
+        </div>
+        <div class="fg"><label class="fl">Customer Phone</label><input class="fc" id="f-cust-phone" placeholder="Mobile number" oninput="searchCustomer(document.getElementById('f-cust').value)"></div>
+        <div class="fg"><label class="fl">Customer Email</label><input class="fc" id="f-cust-email" placeholder="Email (optional)"></div>
+        <div class="fg full">
+          <label class="fl">Customer Behaviour Rating</label>
+          <div class="star-rating" id="custStarRating">
+            <span class="star" data-val="1" onclick="setCustRating(1)">⭐</span>
+            <span class="star" data-val="2" onclick="setCustRating(2)">⭐</span>
+            <span class="star" data-val="3" onclick="setCustRating(3)">⭐</span>
+            <span class="star" data-val="4" onclick="setCustRating(4)">⭐</span>
+            <span class="star" data-val="5" onclick="setCustRating(5)">⭐</span>
+            <span style="font-size:11px;color:var(--g400);margin-left:8px;align-self:center" id="custRatingLabel">Not rated</span>
+          </div>
+          <input type="hidden" id="f-cust-rating" value="0">
+          <input class="fc" id="f-cust-rating-note" placeholder="Rating note (optional)" style="margin-top:6px">
+        </div>
+        <div class="fg full">
+          <label class="fl">Issue Category <span class="req">*</span></label>
+          <select class="fc" id="f-cat-s" onchange="handleCat()">
+            <option value="">— Select —</option>
+            <option>Technical Issue</option><option>Billing & Payment</option>
+            <option>Product / Feature</option><option>Onboarding</option>
+            <option>General Inquiry</option><option>Complaint</option>
+            <option value="__m__">✏️ Type Manually…</option>
+          </select>
+          <input class="fc" id="f-cat-m" placeholder="Type category (auto capitalised)" oninput="tc(this)" style="margin-top:6px;display:none">
+        </div>
+        <div class="fg"><label class="fl">Priority</label><select class="fc" id="f-pri"><option>Low</option><option>Medium</option><option>High</option><option>Critical</option></select></div>
+        <div class="fg"><label class="fl">Status</label><select class="fc" id="f-stat"><option>Open</option><option>In Progress</option><option>Pending Customer</option><option>Resolved</option><option>Closed</option><option>Escalated</option></select></div>
+        <!-- Assign To: master sees dropdown, employee is auto-assigned -->
+        <div class="fg" id="assignToSection">
+          <label class="fl">Assign To <span style="font-size:9px;color:var(--green)">(Master only)</span></label>
+          <select class="fc" id="f-asn-sel" onchange="syncAssignField()"><option value="">— Select Employee —</option></select>
+          <input type="hidden" id="f-asn" value="">
+        </div>
+        <div class="fg"><label class="fl">First Response Time <span style="font-size:9px;color:var(--green)">(Auto)</span></label><input type="time" class="fc" id="f-fr" readonly style="background:var(--g50);color:var(--g400)"></div>
+        <div class="fg"><label class="fl">Resolution Time <span style="font-size:9px;color:var(--green)">(Auto on Resolve)</span></label><input type="time" class="fc" id="f-rt" readonly style="background:var(--g50);color:var(--g400)"></div>
+        <div class="fg"><label class="fl">SLA Met?</label><select class="fc" id="f-sla"><option>Pending</option><option>Yes</option><option>No</option></select></div>
+        <div class="fg"><label class="fl">Escalated?</label><select class="fc" id="f-esc"><option>No</option><option>Yes</option></select></div>
+        <div class="fg"><label class="fl">CSAT (1–5)</label><select class="fc" id="f-csat"><option value="">—</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+        <div class="fg full"><label class="fl">Description</label><textarea class="fc" id="f-desc"></textarea></div>
+        <div class="fg full"><label class="fl">Resolution Notes</label><textarea class="fc" id="f-notes"></textarea></div>
+      </div>
+      <div style="margin-top:9px;padding:9px 11px;background:var(--g50);border-radius:7px;font-size:11.5px;color:var(--g400)">🖊️ Created By: <strong id="f-creator">—</strong></div>
+    </div>
+    <div class="mfoot"><button class="btn btn-ghost" onclick="closeModal('taskModal')">Cancel</button><button class="btn btn-primary" onclick="saveTask()">💾 Save</button></div>
+  </div>
+</div>
+
+<!-- INACTIVE MODAL -->
+<div class="overlay" id="inactiveModal">
+  <div class="modal" style="width:520px">
+    <div class="mhdr"><span class="mt" id="icMT">Add Inactive Case</span><button class="mx" onclick="closeModal('inactiveModal')">×</button></div>
+    <div class="mbody">
+      <div class="fgrid">
+        <div class="fg"><label class="fl">Code <span class="req">*</span></label><input class="fc" id="ic-code"></div>
+        <div class="fg"><label class="fl">IMEI 1</label><input class="fc" id="ic-imei1"></div>
+        <div class="fg"><label class="fl">IMEI 2</label><input class="fc" id="ic-imei2"></div>
+        <div class="fg"><label class="fl">Install Date</label><input type="date" class="fc" id="ic-inst"></div>
+        <div class="fg full"><label class="fl">Reason <span class="req">*</span></label><textarea class="fc" id="ic-rsn"></textarea></div>
+        <div class="fg"><label class="fl">Inactive By (auto)</label><input class="fc" id="ic-by" disabled></div>
+        <div class="fg"><label class="fl">Date</label><input type="date" class="fc" id="ic-dt2"></div>
+      </div>
+    </div>
+    <div class="mfoot"><button class="btn btn-ghost" onclick="closeModal('inactiveModal')">Cancel</button><button class="btn btn-primary" onclick="saveInactive()">💾 Save</button></div>
+  </div>
+</div>
+
+<!-- EMPLOYEE MODAL -->
+<div class="overlay" id="empModal">
+  <div class="modal" style="width:560px">
+    <div class="mhdr"><span class="mt" id="empMT">Add Employee</span><button class="mx" onclick="closeModal('empModal')">×</button></div>
+    <div class="mbody">
+      <div style="display:flex;align-items:center;gap:16px;margin-bottom:16px;padding:12px;background:var(--g50);border-radius:9px">
+        <div class="phwrap" id="phwrap" onclick="document.getElementById('phInput').click()">
+          <img id="phPrev" src="" alt=""><div class="phpl" id="phpl">👤</div>
+          <div class="phover"><span style="color:white;font-size:20px">📷</span></div>
+        </div>
+        <div><div style="font-size:12.5px;font-weight:700;color:var(--navy)">Employee Photo</div>
+        <div style="font-size:11px;color:var(--g400);margin-top:2px">Shown on ID card</div>
+        <button class="btn btn-ghost btn-xs" style="margin-top:5px" onclick="clearPhoto()">Remove</button></div>
+        <input type="file" id="phInput" accept="image/*" style="display:none" onchange="handlePhoto(this)">
+      </div>
+      <div class="fgrid">
+        <div class="fg"><label class="fl">Full Name <span class="req">*</span></label><input class="fc" id="e-nm" oninput="tc(this)"></div>
+        <div class="fg"><label class="fl">Username <span class="req">*</span></label><input class="fc" id="e-user" placeholder="Login username (unique)"></div>
+        <div class="fg"><label class="fl">Password <span class="req">*</span> <span style="font-size:9px;color:var(--orange)">(Case Sensitive)</span></label><input class="fc" id="e-pass" type="password" placeholder="Case sensitive password"></div>
+        <div class="fg"><label class="fl">Department</label><input class="fc" id="e-dept"></div>
+        <div class="fg"><label class="fl">Role</label><select class="fc" id="e-role"><option value="employee">Employee</option><option value="hr">HR</option><option value="master">Master (Admin)</option></select></div>
+        <div class="fg"><label class="fl">Phone</label><input class="fc" id="e-ph"></div>
+        <div class="fg"><label class="fl">Email</label><input class="fc" id="e-em"></div>
+        <div class="fg"><label class="fl">Join Date</label><input type="date" class="fc" id="e-jd"></div>
+        <div class="fg"><label class="fl">Status</label><select class="fc" id="e-act"><option value="true">Active</option><option value="false">Inactive</option></select></div>
+      </div>
+    </div>
+    <div class="mfoot"><button class="btn btn-ghost" onclick="closeModal('empModal')">Cancel</button><button class="btn btn-primary" onclick="saveEmployee()">💾 Save</button></div>
+  </div>
+</div>
+
+<!-- LEAVE MODAL -->
+<div class="overlay" id="leaveModal">
+  <div class="modal" style="width:500px">
+    <div class="mhdr"><span class="mt" id="lvMT">Add Leave</span><button class="mx" onclick="closeModal('leaveModal')">×</button></div>
+    <div class="mbody">
+      <div class="fgrid">
+        <div class="fg full"><label class="fl">Employee <span class="req">*</span></label><select class="fc" id="lv-emp"></select></div>
+        <div class="fg"><label class="fl">From Date <span class="req">*</span></label><input type="date" class="fc" id="lv-from" onchange="calcDays()"></div>
+        <div class="fg"><label class="fl">To Date <span class="req">*</span></label><input type="date" class="fc" id="lv-to" onchange="calcDays()"></div>
+        <div class="fg"><label class="fl">Days</label><input class="fc" id="lv-days" disabled placeholder="Auto calculated"></div>
+        <div class="fg"><label class="fl">Leave Type</label><select class="fc" id="lv-type"><option>Sick Leave</option><option>Casual Leave</option><option>Annual Leave</option><option>Emergency</option><option>Unpaid Leave</option><option>Other</option></select></div>
+        <div class="fg"><label class="fl">Status</label><select class="fc" id="lv-stat"><option>Approved</option><option>Pending</option><option>Rejected</option></select></div>
+        <div class="fg full"><label class="fl">Reason</label><textarea class="fc" id="lv-rsn" placeholder="Reason for leave…"></textarea></div>
+      </div>
+    </div>
+    <div class="mfoot"><button class="btn btn-ghost" onclick="closeModal('leaveModal')">Cancel</button><button class="btn btn-primary" onclick="saveLeave()">💾 Save</button></div>
+  </div>
+</div>
+
+<!-- ID CARD MODAL -->
+<div class="overlay" id="idModal">
+  <div class="modal" style="width:360px;background:transparent;box-shadow:none">
+    <div id="idContent"></div>
+    <div style="text-align:center;margin-top:11px;display:flex;gap:9px;justify-content:center">
+      <button class="btn btn-ghost" onclick="closeModal('idModal')" style="background:white">Close</button>
+      <button class="btn btn-primary" onclick="printId()">🖨️ Print</button>
+    </div>
+  </div>
+</div>
+
+<!-- GUIDE MODAL -->
+<div class="overlay" id="guideModal">
+  <div class="modal" style="width:520px">
+    <div class="mhdr"><span class="mt" id="guideMT">Add Issue Guide</span><button class="mx" onclick="closeModal('guideModal')">×</button></div>
+    <div class="mbody">
+      <div class="fgrid">
+        <div class="fg"><label class="fl">Category <span class="req">*</span></label><input class="fc" id="g-cat" oninput="tc(this)"></div>
+        <div class="fg"><label class="fl">Sub-Category</label><input class="fc" id="g-sub" oninput="tc(this)"></div>
+        <div class="fg"><label class="fl">Avg Resolution</label><input class="fc" id="g-time" placeholder="e.g. 15–30 min"></div>
+        <div class="fg"><label class="fl">Escalation</label><select class="fc" id="g-esc"><option>No</option><option>Sometimes</option><option>Yes</option></select></div>
+        <div class="fg full"><label class="fl">Response Guide <span class="req">*</span></label><textarea class="fc" id="g-resp"></textarea></div>
+      </div>
+    </div>
+    <div class="mfoot"><button class="btn btn-ghost" onclick="closeModal('guideModal')">Cancel</button><button class="btn btn-primary" onclick="saveGuide()">💾 Save</button></div>
+  </div>
+</div>
+
+<!-- FRP MODAL -->
+<div class="overlay" id="frpModal">
+  <div class="modal" style="width:420px">
+    <div class="mhdr"><span class="mt">✏️ Set FRP ID Pass</span><button class="mx" onclick="closeModal('frpModal')">×</button></div>
+    <div class="mbody">
+      <div class="fgrid">
+        <div class="fg">
+          <label class="fl">Mail ID (FRP Username) <span class="req">*</span></label>
+          <input class="fc" id="frp-user" placeholder="e.g. user@gmail.com" style="font-family:var(--mono)">
+        </div>
+        <div class="fg">
+          <label class="fl">Password <span class="req">*</span></label>
+          <input class="fc" id="frp-pass" placeholder="FRP Password" style="font-family:var(--mono)">
+        </div>
+      </div>
+      <p style="font-size:11.5px;color:var(--g400);margin-top:10px">📋 Employees can copy each separately or both together in format:<br><b>Mail ID - ···<br>Password - ···</b></p>
+    </div>
+    <div class="mfoot"><button class="btn btn-ghost" onclick="closeModal('frpModal')">Cancel</button><button class="btn btn-primary" onclick="saveFrp()">💾 Save</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ASSIGN TASK MODAL -->
+<div class="overlay" id="assignModal">
+  <div class="modal" style="width:460px">
+    <div class="mhdr"><span class="mt">📌 Assign Task to Employee</span><button class="mx" onclick="closeModal('assignModal')">×</button></div>
+    <div class="mbody">
+      <div class="fg" style="margin-bottom:12px">
+        <label class="fl">Select Employee <span class="req">*</span></label>
+        <select class="fc" id="assign-emp-sel"></select>
+      </div>
+      <div class="fg" style="margin-bottom:12px">
+        <label class="fl">Task / Message <span class="req">*</span></label>
+        <textarea class="fc" id="assign-msg" placeholder="Describe the task to assign…" style="min-height:80px"></textarea>
+      </div>
+      <div class="fg">
+        <label class="fl">Priority</label>
+        <select class="fc" id="assign-pri"><option>Normal</option><option>Urgent</option><option>Critical</option></select>
+      </div>
+    </div>
+    <div class="mfoot"><button class="btn btn-ghost" onclick="closeModal('assignModal')">Cancel</button><button class="btn btn-primary" onclick="sendAssignment()">📤 Send Task</button></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// YOGIC SOFTWARE SUPPORT TRACKER — Complete JS
+// ═══════════════════════════════════════════════════════════════
+
+// ── STATE ─────────────────────────────────────────────────────
+let ME=null, SID=null;
+let allTasks=[], allInactive=[], allEmployees=[], allGuide=[];
+let allLeaves=[], allNumbers=[], allAssignments=[], allNotifs=[];
+let allCustomers=[], allUnifiedTasks=[], allUnifiedAssigned=[];
+let editTaskId=null, editIcId=null, editEmpId=null, editGuideId=null, editLeaveId=null;
+let curPhoto='', expCache=[], custRatingVal=0;
+
+// ── AUTH ──────────────────────────────────────────────────────
+document.getElementById('li-pass').addEventListener('keyup', e => { if(e.key==='Enter') doLogin(); });
+document.getElementById('li-user').addEventListener('keyup', e => { if(e.key==='Enter') doLogin(); });
+
+async function doLogin() {
+  const username = document.getElementById('li-user').value.trim();
+  const password = document.getElementById('li-pass').value; // case sensitive
+  if (!username || !password) { showLE('Enter username and password'); return; }
+  const res = await fetch('api/auth.php?action=login', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({username, password})
+  });
+  const d = await res.json();
+  if (!res.ok) { showLE(d.error || 'Login failed'); return; }
+  ME = d.employee; SID = d.sessionId;
+  const loginDate = d.loginDate || new Date().toISOString().split('T')[0];
+  localStorage.setItem('ys', JSON.stringify({ME, SID, loginDate}));
+  initApp();
+}
+function showLE(m) {
+  const e = document.getElementById('loginErr');
+  e.textContent = m; e.style.display = 'block';
+  setTimeout(() => e.style.display='none', 4500);
+}
+async function doLogout() {
+  if (!confirm('Logout?')) return;
+  await fetch('api/auth.php?action=logout', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({sessionId: SID})
+  });
+  localStorage.removeItem('ys');
+  location.reload();
+}
+
+window.onload = () => {
+  const saved = localStorage.getItem('ys');
+  if (saved) {
+    try {
+      const d = JSON.parse(saved);
+      const today = new Date().toISOString().split('T')[0];
+      // Daily re-login: if saved date is not today, force re-login
+      if (!d.loginDate || d.loginDate !== today) {
+        localStorage.removeItem('ys');
+        document.getElementById('loginScreen').style.display = 'flex';
+        return;
+      }
+      ME = d.ME; SID = d.SID;
+      initApp();
+      return;
+    } catch(e) {}
+  }
+  document.getElementById('loginScreen').style.display = 'flex';
+};
+
+function initApp() {
+  document.getElementById('loginScreen').style.display = 'none';
+  // Run auto-migrations silently
+  fetch('api/migrate.php').catch(()=>{});
+
+  document.getElementById('sNm').textContent = ME.name;
+  document.getElementById('sRl').textContent =
+    ME.role==='master' ? '👑 Master Admin' : ME.role==='hr' ? '🌿 HR' : 'Support Executive';
+  updateSidebarAv(ME);
+  document.getElementById('topDate').textContent =
+    new Date().toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+  const today = new Date().toISOString().split('T')[0];
+  ['d-date','t-dt','my-dt','f-date','ic-dt2','e-jd','lv-from','lv-to','na-date','nm-dt','ses-dt']
+    .forEach(id => { const el=document.getElementById(id); if(el) el.value=today; });
+  document.getElementById('f-time').value = new Date().toTimeString().slice(0,5);
+  document.getElementById('ic-by').value = ME.name;
+  document.getElementById('f-creator').textContent = ME.name;
+
+  const isMH = ME.role==='master' || ME.role==='hr';
+  if (isMH) {
+    document.querySelectorAll('.master-only').forEach(el => el.style.display='flex');
+    // Hide My Number from master
+    const numNav = document.getElementById('nav-numbers');
+    if (numNav && ME.role==='master') numNav.style.display='none';
+  }
+  // Non-master sees leave summary
+  if (!isMH) {
+    const ms = document.getElementById('myLeaveSummary');
+    if (ms) ms.style.display='block';
+    const lath = document.getElementById('lv-act-th');
+    if (lath) lath.style.display='none';
+  }
+
+  loadDash(); loadTasks(); loadAllTasks(); loadInactive(); loadGuide();
+  loadFrp(); loadLeaves(); loadNumbers(); loadAssignments();
+  loadNotifs(); loadMyTodayNumber();
+  if (isMH) { loadEmployees(); loadMaster(); loadSessions(); loadCustomers(); }
+  setTimeout(() => populateAssignSel(), 800);
+}
+
+function updateSidebarAv(emp) {
+  const av = document.getElementById('sAv');
+  av.innerHTML = emp.photo ? `<img src="${emp.photo}" alt="">` : emp.name.charAt(0).toUpperCase();
+}
+
+// ── NAVIGATION ────────────────────────────────────────────────
+function sw(view, el) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav').forEach(n => n.classList.remove('active'));
+  document.getElementById('view-'+view).classList.add('active');
+  if (el) el.classList.add('active');
+  const titles = {
+    dashboard:'Dashboard', tasks:'All Task Logs', myTasks:'My Tasks',
+    allTasks:'All Tasks', numbers:'My Number', leaves:'Leaves',
+    inactive:'Inactive Cases', ref:'Issue Guide', master:'Master Dashboard',
+    employees:'Employee Management', numMgmt:'Number Management',
+    customers:'Customer Database', sessions:'Login / Logout Log'
+  };
+  document.getElementById('topTitle').textContent = titles[view] || view;
+
+  // Topbar actions
+  const ta = document.getElementById('topbarActions');
+  const masterViews = ['master','employees','numMgmt','customers','sessions'];
+  if (view === 'tasks') {
+    ta.innerHTML = '<button class="btn btn-primary" onclick="openAddTask()">+ Add Ticket</button>' +
+      (ME.role==='master' ? '<button class="btn btn-warn btn-sm" onclick="openAssignModal()">📌 Assign Task</button>' : '');
+  } else if (masterViews.includes(view)) {
+    ta.innerHTML = '';
+  } else {
+    ta.innerHTML = ME.role !== 'master' ? '<button class="btn btn-primary" onclick="openAddTask()">+ Add Ticket</button>' : '';
+  }
+
+  if (view==='sessions') loadSessions();
+  if (view==='myTasks') loadMyTasks();
+  if (view==='allTasks') loadAllTasks();
+  if (view==='master') loadMaster();
+  if (view==='numbers') { loadNumbers(); loadAssignments(); }
+  if (view==='numMgmt') { loadNumbersList(); loadAssignments(); }
+  if (view==='customers') loadCustomers();
+}
+
+// ── API HELPER ────────────────────────────────────────────────
+async function api(url, method='GET', body=null) {
+  const o = { method, headers:{'Content-Type':'application/json'} };
+  if (body) o.body = JSON.stringify(body);
+  const r = await fetch(url, o);
+  return r.json();
+}
+
+// ── NOTIFICATIONS ─────────────────────────────────────────────
+async function loadNotifs() {
+  if (!ME) return;
+  try {
+    allNotifs = await api(`api/notifications.php?empId=${ME.id}`);
+    const unread = allNotifs.filter(n => !n.isRead && n.is_read != 1);
+    const cnt = document.getElementById('notifCount');
+    if (unread.length) { cnt.style.display='inline'; cnt.textContent=unread.length; }
+    else cnt.style.display='none';
+    renderNotifs();
+  } catch(e) {}
+}
+function renderNotifs() {
+  const el = document.getElementById('notifList');
+  if (!allNotifs.length) {
+    el.innerHTML = '<div style="padding:20px;text-align:center;color:var(--g400);font-size:13px">No notifications</div>';
+    return;
+  }
+  el.innerHTML = allNotifs.map(n => {
+    const unread = !n.isRead && n.is_read != 1;
+    const tid = n.taskId || n.task_id || '';
+    return `<div class="notif-item ${unread?'unread':''}" onclick="handleNotifClick('${n.id}','${tid}')">
+      <div class="notif-title">${n.title||'Notification'}</div>
+      <div class="notif-msg">${n.message||''}</div>
+      <div class="notif-time">From: ${n.created_by||'Admin'} · ${fmtDate(n.created_at)}</div>
+      ${tid ? '<div style="font-size:10px;color:var(--blue);margin-top:2px">👆 Click to view task</div>' : ''}
+    </div>`;
+  }).join('');
+}
+function toggleNotifPanel() {
+  document.getElementById('notifPanel').classList.toggle('open');
+}
+async function markAllRead() {
+  await fetch(`api/notifications.php?markAll=1&empId=${ME.id}`, {method:'PUT', headers:{'Content-Type':'application/json'}});
+  loadNotifs();
+}
+async function handleNotifClick(notifId, taskId) {
+  await api(`api/notifications.php?id=${notifId}`, 'PUT', {});
+  document.getElementById('notifPanel').classList.remove('open');
+  loadNotifs();
+  if (taskId) {
+    const nav = document.getElementById('nav-allTasks');
+    if (nav) sw('allTasks', nav);
+    setTimeout(() => highlightTask(taskId), 600);
+  } else {
+    const nav = document.getElementById('nav-myTasks');
+    if (nav) sw('myTasks', nav);
+  }
+}
+function highlightTask(taskId) {
+  const rows = document.querySelectorAll(`tr[data-task-id="${taskId}"]`);
+  if (rows.length) {
+    rows[0].scrollIntoView({behavior:'smooth', block:'center'});
+    rows[0].style.background = '#fffbcc';
+    setTimeout(() => { rows[0].style.background=''; }, 3000);
+  }
+}
+document.addEventListener('click', e => {
+  const panel = document.getElementById('notifPanel');
+  const bell = document.getElementById('notifBell');
+  if (panel && bell && !panel.contains(e.target) && !bell.contains(e.target))
+    panel.classList.remove('open');
+});
+setInterval(() => { if(ME) loadNotifs(); }, 30000);
+
+// ── FRP ───────────────────────────────────────────────────────
+let frpData = { frpUser:'', frpPass:'' };
+async function loadFrp() {
+  try {
+    const f = await api('api/frp.php');
+    frpData = f;
+    document.getElementById('frpUserVal').textContent = f.frpUser || '—';
+    document.getElementById('frpPassVal').textContent = f.frpPass || '—';
+    document.getElementById('frpMeta').textContent = f.updatedBy ? `Set by ${f.updatedBy}` : '';
+    const hasData = f.frpUser || f.frpPass;
+    ['frpCopyUser','frpCopyPass','frpCopyBoth'].forEach(id => {
+      const el = document.getElementById(id);
+      if(el) el.style.display = hasData ? 'inline-block' : 'none';
+    });
+  } catch(e) {}
+}
+async function saveFrp() {
+  const u = document.getElementById('frp-user').value.trim();
+  const p = document.getElementById('frp-pass').value.trim();
+  if (!u && !p) { toast('Enter Mail ID or Password','err'); return; }
+  await api('api/frp.php', 'PUT', {frpUser:u, frpPass:p, value:u, updatedBy:ME.name});
+  toast('FRP ID saved ✅','ok');
+  closeModal('frpModal'); loadFrp();
+}
+function openFrpModal() {
+  document.getElementById('frp-user').value = frpData.frpUser || '';
+  document.getElementById('frp-pass').value = frpData.frpPass || '';
+  openModal('frpModal');
+}
+function copyFrpField(type) {
+  const val = type==='user' ? frpData.frpUser : frpData.frpPass;
+  if (!val) { toast('Nothing to copy','warn'); return; }
+  navigator.clipboard.writeText(val).then(() => toast(`📋 ${type==='user'?'Mail ID':'Password'} copied!`,'ok'));
+}
+function copyFrpBoth() {
+  if (!frpData.frpUser && !frpData.frpPass) { toast('Nothing to copy','warn'); return; }
+  const text = `Mail ID - ${frpData.frpUser||'—'}\nPassword - ${frpData.frpPass||'—'}`;
+  navigator.clipboard.writeText(text).then(() => toast('📋 Both copied!','ok'));
+}
+
+// ── DASHBOARD ─────────────────────────────────────────────────
+async function loadDash() {
+  const date = document.getElementById('d-date').value;
+  const stats = await api('api/stats.php' + (date ? `?date=${date}` : ''));
+  const tasks = await api('api/tasks.php' + (date ? `?date=${date}` : ''));
+  const today = new Date().toISOString().split('T')[0];
+  const leaves = await api('api/leaves.php');
+
+  // Leave banner
+  const todayLeaves = leaves.filter(l => l.fromDate<=today && l.toDate>=today && l.status!=='Rejected');
+  const lb = document.getElementById('leaveBanner');
+  if (todayLeaves.length) {
+    lb.style.display = 'block';
+    document.getElementById('leaveChips').innerHTML = todayLeaves.map(l => {
+      const isMine = l.empId===ME.id;
+      return `<span class="leave-chip ${isMine?'mine':''}">${isMine?'👤 You':l.empName} — ${l.leaveType||'Leave'}${isMine?' (Your Leave)':''}</span>`;
+    }).join('');
+  } else lb.style.display = 'none';
+
+  // KPI cards — clickable
+  const kpis = [
+    {l:'Total Tickets', v:stats.total,      c:'blue',   i:'📥', filter:''},
+    {l:'Resolved',      v:stats.resolved,   c:'green',  i:'✅', filter:'Resolved'},
+    {l:'In Progress',   v:stats.inProgress, c:'gold',   i:'🔄', filter:'In Progress'},
+    {l:'Escalated',     v:stats.escalated,  c:'red',    i:'🚨', filter:'Escalated'},
+    {l:'Open',          v:stats.open,       c:'orange', i:'📂', filter:'Open'},
+    {l:'Avg CSAT',      v:stats.avgCsat,    c:'purple', i:'⭐', filter:''},
+    {l:'On Leave Today',v:todayLeaves.length,c:'teal',  i:'🌿', filter:''},
+  ];
+  document.getElementById('dashKpi').innerHTML = kpis.map(k => {
+    const clickable = k.filter ? `onclick="goToFiltered('${k.filter}')" style="cursor:pointer"` : '';
+    const hint = k.filter ? '<div style="font-size:9px;color:var(--g400);margin-top:3px">Click to view →</div>' : '';
+    return `<div class="kpi ${k.c}" ${clickable}>
+      <div class="kpi-icon">${k.i}</div>
+      <div class="kpi-label">${k.l}</div>
+      <div class="kpi-val">${k.v}</div>${hint}
+    </div>`;
+  }).join('');
+
+  // Channel breakdown
+  const chs = [
+    {l:'📞 Phone',      c:stats.phone,    col:'var(--blue)'},
+    {l:'💬 Chat',       c:stats.chat,     col:'var(--cyan)'},
+    {l:'📧 Email',      c:stats.email,    col:'var(--gold)'},
+    {l:'📱 WhatsApp',   c:stats.whatsapp, col:'var(--green)'},
+    {l:'🌐 Social',     c:stats.social,   col:'var(--purple)'},
+    {l:'🚶 Walk-in',    c:stats.walkin,   col:'var(--orange)'},
+  ];
+  const mx = Math.max(...chs.map(x => x.c), 1);
+  document.getElementById('dashCh').innerHTML = chs.map(x =>
+    `<div class="bwrap"><div class="blbl"><span>${x.l}</span><b>${x.c}</b></div>
+    <div class="btrack"><div class="bfill" style="width:${x.c/mx*100||0}%;background:${x.col}"></div></div></div>`
+  ).join('');
+
+  document.getElementById('dashPri').innerHTML = [
+    {l:'🔴 Critical', c:stats.critical, bg:'#fee2e2', col:'#b91c1c'},
+    {l:'🟠 High',     c:stats.high,     bg:'#fff3e0', col:'#c2410c'},
+    {l:'🟡 Medium',   c:stats.medium,   bg:'#fef9c3', col:'#92400e'},
+    {l:'🟢 Low',      c:stats.low,      bg:'#dcfce7', col:'#15803d'},
+  ].map(x =>
+    `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-radius:7px;background:${x.bg};color:${x.col};margin-bottom:6px;font-size:12px;font-weight:700">
+      <span>${x.l}</span><span style="font-family:var(--mono)">${x.c}</span></div>`
+  ).join('');
+
+  const tot = stats.slaMet + stats.slaBreach || 1;
+  document.getElementById('dashSla').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:11px">
+      <div style="text-align:center;background:#dcfce7;border-radius:9px;padding:11px">
+        <div style="font-size:22px;font-weight:800;color:#15803d;font-family:var(--mono)">${stats.slaMet}</div>
+        <div style="font-size:10px;font-weight:700;color:#16a34a;margin-top:2px">SLA Met ✅</div></div>
+      <div style="text-align:center;background:#fee2e2;border-radius:9px;padding:11px">
+        <div style="font-size:22px;font-weight:800;color:#b91c1c;font-family:var(--mono)">${stats.slaBreach}</div>
+        <div style="font-size:10px;font-weight:700;color:#b91c1c;margin-top:2px">Breached ❌</div></div>
+    </div>
+    <div class="btrack" style="height:8px"><div class="bfill" style="width:${(stats.slaMet/tot*100).toFixed(0)}%;background:linear-gradient(90deg,var(--green),#34d399)"></div></div>
+    <div style="text-align:center;font-size:11px;color:var(--g400);margin-top:4px">${(stats.slaMet/tot*100).toFixed(0)}% compliance</div>`;
+
+  const recent = tasks.slice(-5).reverse();
+  document.getElementById('dashRecent').innerHTML = recent.length
+    ? recent.map(t =>
+        `<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--g100)">
+          <span style="font-size:16px">${cEm(t.channel)}</span>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${t.customer||'?'}</div>
+            <div style="font-size:10px;color:var(--g400)">${t.createdByName||''} · ${t.date||''}</div>
+          </div>${stBadge(t.status)}</div>`
+      ).join('')
+    : '<div style="text-align:center;color:var(--g400);padding:20px;font-size:13px">No tickets yet</div>';
+}
+
+function goToFiltered(status) {
+  const nav = document.getElementById('nav-allTasks');
+  sw('allTasks', nav);
+  document.getElementById('at-status').value = status;
+  filterAllTasks();
+}
+function quickFilter(status) {
+  document.getElementById('at-status').value = status;
+  filterAllTasks();
+}
+function clearATFilters() {
+  ['at-s','at-status','at-type'].forEach(id => { const e=document.getElementById(id); if(e) e.value=''; });
+  const dt = document.getElementById('at-dt'); if(dt) dt.value='';
+  filterAllTasks();
+}
+
+// ── ALL TASKS (Unified) ───────────────────────────────────────
+async function loadAllTasks() {
+  const empId = ME.role==='master' ? '' : ME.id;
+  const url = empId ? `api/tasks.php?unified=1&empId=${empId}` : 'api/tasks.php?unified=1';
+  try {
+    const res = await api(url);
+    allUnifiedTasks    = res.tickets  || [];
+    allUnifiedAssigned = res.assigned || [];
+    renderAllTasks();
+  } catch(e) { console.log('loadAllTasks error:', e); }
+}
+
+function renderAllTasks() {
+  const tbody = document.getElementById('allTasksTbody');
+  if (!tbody) return;
+  const s  = document.getElementById('at-s')?.value.toLowerCase() || '';
+  const st = document.getElementById('at-status')?.value || '';
+  const tp = document.getElementById('at-type')?.value || '';
+  const dt = document.getElementById('at-dt')?.value || '';
+  let rows = [];
+
+  // Tickets
+  if (!tp || tp==='ticket') {
+    allUnifiedTasks.filter(t =>
+      (!s || [t.ticketId,t.customer,t.description,t.category,t.assignedTo,t.createdByName].some(f=>(f||'').toLowerCase().includes(s))) &&
+      (!st || t.status===st) && (!dt || t.date===dt)
+    ).forEach(t => {
+      const canEdit = ME.role==='master' || t.createdById===ME.id;
+      rows.push(`<tr data-task-id="${t.id}" style="${t.pendingDelete?'background:#fff5f5;':''}">
+        <td class="mono" style="color:var(--g400)">${rows.length+1}</td>
+        <td><span class="badge" style="background:#dbeafe;color:#1e40af">🎫 Ticket</span></td>
+        <td class="mono" style="font-weight:700">${t.ticketId||'—'}</td>
+        <td class="mono" style="font-size:10.5px">${t.date||''}</td>
+        <td style="font-size:11.5px;font-weight:600">${t.createdByName||'—'}</td>
+        <td style="font-size:11.5px;color:var(--blue);font-weight:600">${t.assignedTo||t.createdByName||'—'}</td>
+        <td style="font-weight:600">${t.customer||'—'}</td>
+        <td style="font-size:11px;color:var(--g600)">${t.category||'—'}</td>
+        <td>${pDot(t.priority)}</td>
+        <td>${stBadge(t.status)}</td>
+        <td><div style="display:flex;gap:3px">
+          ${canEdit?`<button class="btn btn-ghost btn-xs" onclick="editTask('${t.id}')">✏️</button>`:''}
+          ${canEdit&&!t.pendingDelete?`<button class="btn btn-danger btn-xs" onclick="reqDel('${t.id}','${t.ticketId||''}')">🗑️</button>`:''}
+        </div></td>
+      </tr>`);
+    });
+  }
+
+  // Assigned tasks
+  if (!tp || tp==='assigned') {
+    allUnifiedAssigned.filter(t =>
+      (!s || [t.title,t.description,t.assignedToName,t.assignedBy].some(f=>(f||'').toLowerCase().includes(s))) &&
+      (!st || t.status===st)
+    ).forEach(t => {
+      const canUpdate = ME.role==='master' || t.assignedToId===ME.id;
+      rows.push(`<tr data-task-id="${t.id}">
+        <td class="mono" style="color:var(--g400)">${rows.length+1}</td>
+        <td><span class="badge" style="background:#f3e8ff;color:#6d28d9">📌 Task</span></td>
+        <td style="font-weight:700;font-size:12px">${t.title||'—'}</td>
+        <td class="mono" style="font-size:10.5px">${(t.created_at||'').slice(0,10)}</td>
+        <td style="font-size:11.5px;font-weight:600">${t.assignedBy||'—'}</td>
+        <td style="font-size:11.5px;color:var(--blue);font-weight:600">${t.assignedToName||'—'}</td>
+        <td style="font-size:11.5px;color:var(--g600);max-width:160px">${(t.description||'').slice(0,60)}${(t.description||'').length>60?'…':''}</td>
+        <td>—</td><td>${pDot(t.priority)}</td><td>${stBadge(t.status)}</td>
+        <td>${canUpdate ? `<select class="sel" style="font-size:10.5px;padding:3px 6px" onchange="updateAssignedStatus('${t.id}',this.value)">
+          <option ${t.status==='Pending'?'selected':''}>Pending</option>
+          <option ${t.status==='In Progress'?'selected':''}>In Progress</option>
+          <option ${t.status==='Done'?'selected':''}>Done</option>
+        </select>` : '—'}</td>
+      </tr>`);
+    });
+  }
+
+  tbody.innerHTML = rows.length
+    ? rows.join('')
+    : '<tr class="erow"><td colspan="11">🗂️ No tasks found.</td></tr>';
+}
+
+function filterAllTasks() { renderAllTasks(); }
+
+async function updateAssignedStatus(taskId, status) {
+  await api(`api/tasks.php?id=${taskId}&type=assigned`, 'PUT', {status});
+  toast('Status updated ✅','ok');
+  loadAllTasks();
+}
+
+// ── TASKS ─────────────────────────────────────────────────────
+async function loadTasks() {
+  const date = document.getElementById('t-dt').value;
+  allTasks = await api('api/tasks.php' + (date ? `?date=${date}` : ''));
+  expCache = allTasks;
+  renderTasks(allTasks, 'tasksTbody', true);
+}
+async function loadMyTasks() {
+  const date = document.getElementById('my-dt').value;
+  const all = await api('api/tasks.php' + (date ? `?date=${date}` : ''));
+  const my = all.filter(t => t.createdById===ME.id || t.assignedTo===ME.name);
+  expCache = my;
+  renderTasks(my, 'myTbody', false);
+}
+
+function renderTasks(tasks, tbodyId, showCreator) {
+  const tbody = document.getElementById(tbodyId);
+  if (!tbody) return;
+  if (!tasks.length) { tbody.innerHTML=`<tr class="erow"><td colspan="12">📭 No tickets found.</td></tr>`; return; }
+  tbody.innerHTML = tasks.map((t,i) => {
+    const canEdit = ME.role==='master' || t.createdById===ME.id;
+    return `<tr data-task-id="${t.id}" style="${t.pendingDelete?'background:#fff5f5;':''}">
+      <td class="mono" style="color:var(--g400)">${i+1}</td>
+      <td class="mono" style="font-weight:700">${t.ticketId||'—'}</td>
+      <td class="mono" style="font-size:10px">${t.date||''}<br>${t.time||''}</td>
+      ${showCreator ? `<td style="font-weight:600;font-size:11px">${t.createdByName||'—'}</td>` : ''}
+      <td><span class="chtag">${cEm(t.channel)} ${t.channel||'—'}</span></td>
+      <td style="font-weight:600">${t.customer||'—'}</td>
+      <td style="font-size:11px;color:var(--g600)">${t.category||'—'}</td>
+      <td>${pDot(t.priority)}</td>
+      <td>${stBadge(t.status)}${t.pendingDelete?'<br><span class="badge b-del" style="margin-top:2px">⏳ Del?</span>':''}</td>
+      <td class="${scls(t.slaMet)}" style="font-size:11px;font-weight:700">${t.slaMet||'—'}</td>
+      <td style="font-size:11px">${t.csat ? '⭐'.repeat(+t.csat) : '—'}</td>
+      <td><div style="display:flex;gap:3px">
+        ${canEdit ? `<button class="btn btn-ghost btn-xs" onclick="editTask('${t.id}')">✏️</button>` : ''}
+        ${!t.pendingDelete && canEdit ? `<button class="btn btn-danger btn-xs" onclick="reqDel('${t.id}','${t.ticketId||''}')">🗑️</button>` : (t.pendingDelete?'<span style="font-size:10px;color:var(--g300)">⏳</span>':'')}
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+function filterTasks() {
+  const s=document.getElementById('t-s').value.toLowerCase(),nm=document.getElementById('t-nm').value.toLowerCase();
+  const st=document.getElementById('t-st').value,ch=document.getElementById('t-ch').value;
+  const pr=document.getElementById('t-pr').value,dt=document.getElementById('t-dt').value;
+  const f = allTasks.filter(t =>
+    (!s||[t.ticketId,t.customer,t.description,t.category].some(x=>(x||'').toLowerCase().includes(s)))&&
+    (!nm||(t.customer||'').toLowerCase().includes(nm))&&
+    (!st||t.status===st)&&(!ch||t.channel===ch)&&(!pr||t.priority===pr)&&(!dt||t.date===dt));
+  expCache=f; renderTasks(f,'tasksTbody',true);
+}
+function clearTF() {
+  ['t-s','t-nm','t-st','t-ch','t-pr'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
+  expCache=allTasks; renderTasks(allTasks,'tasksTbody',true);
+}
+function filterMyTasks() {
+  const s=document.getElementById('my-s').value.toLowerCase();
+  const st=document.getElementById('my-st').value,dt=document.getElementById('my-dt').value;
+  const base=allTasks.filter(t=>t.createdById===ME.id||t.assignedTo===ME.name);
+  const f=base.filter(t=>(!s||[t.ticketId,t.customer].some(x=>(x||'').toLowerCase().includes(s)))&&(!st||t.status===st)&&(!dt||t.date===dt));
+  expCache=f; renderTasks(f,'myTbody',false);
+}
+
+// ── TASK MODAL ────────────────────────────────────────────────
+function handleCat() {
+  const s=document.getElementById('f-cat-s').value,m=document.getElementById('f-cat-m');
+  m.style.display=s==='__m__'?'block':'none'; if(s!=='__m__') m.value='';
+}
+function toggleAssignSection() {
+  const section=document.getElementById('assignToSection');
+  if(section) section.style.display = ME.role==='master' ? 'flex' : 'none';
+}
+function populateAssignSel() {
+  const sel=document.getElementById('f-asn-sel');
+  if(sel) sel.innerHTML='<option value="">— Select Employee —</option>'+
+    allEmployees.filter(e=>e.role!=='master').map(e=>`<option value="${e.id}">${e.name}</option>`).join('');
+}
+function syncAssignField() {
+  const sel=document.getElementById('f-asn-sel'), txt=document.getElementById('f-asn');
+  if(sel&&txt&&sel.value) txt.value=sel.options[sel.selectedIndex].text;
+}
+
+function openAddTask() {
+  editTaskId=null;
+  document.getElementById('taskMT').textContent='Add New Ticket';
+  document.getElementById('f-tid').value='TKT-'+Date.now().toString().slice(-6);
+  document.getElementById('f-date').value=new Date().toISOString().split('T')[0];
+  document.getElementById('f-time').value=new Date().toTimeString().slice(0,5);
+  ['f-cust','f-desc','f-notes','f-fr','f-rt','f-cust-phone','f-cust-email','f-cust-rating-note'].forEach(id=>{
+    const el=document.getElementById(id); if(el) el.value='';
+  });
+  document.getElementById('f-csat').value='';
+  document.getElementById('f-stat').value='Open';
+  document.getElementById('f-pri').value='Medium';
+  document.getElementById('f-ch').value='Phone';
+  document.getElementById('f-sla').value='Pending';
+  document.getElementById('f-esc').value='No';
+  document.getElementById('f-cat-s').value='';
+  document.getElementById('f-cat-m').value='';
+  document.getElementById('f-cat-m').style.display='none';
+  document.getElementById('f-cust').classList.remove('err');
+  document.getElementById('f-creator').textContent=ME.name;
+  document.getElementById('f-asn').value=ME.name;
+  const custBox=document.getElementById('custSuggestions');
+  if(custBox) custBox.style.display='none';
+  setCustRating(0);
+  populateAssignSel();
+  toggleAssignSection();
+  openModal('taskModal');
+}
+
+async function editTask(id) {
+  const all=await api('api/tasks.php');
+  const t=all.find(x=>x.id===id);
+  if(!t) return;
+  if(ME.role!=='master' && t.createdById!==ME.id) { toast('You can only edit your own tickets','err'); return; }
+  editTaskId=id;
+  document.getElementById('taskMT').textContent='Edit Ticket';
+  document.getElementById('f-tid').value=t.ticketId||'';
+  document.getElementById('f-date').value=t.date||'';
+  document.getElementById('f-time').value=t.time||'';
+  document.getElementById('f-cust').value=t.customer||'';
+  document.getElementById('f-ch').value=t.channel||'Phone';
+  const knownCats=['Technical Issue','Billing & Payment','Product / Feature','Onboarding','General Inquiry','Complaint'];
+  if(knownCats.includes(t.category)){
+    document.getElementById('f-cat-s').value=t.category;
+    document.getElementById('f-cat-m').style.display='none';
+  } else {
+    document.getElementById('f-cat-s').value='__m__';
+    document.getElementById('f-cat-m').value=t.category||'';
+    document.getElementById('f-cat-m').style.display='block';
+  }
+  document.getElementById('f-desc').value=t.description||'';
+  document.getElementById('f-pri').value=t.priority||'Medium';
+  document.getElementById('f-stat').value=t.status||'Open';
+  document.getElementById('f-asn').value=t.assignedTo||'';
+  document.getElementById('f-fr').value=t.firstResponse||'';
+  document.getElementById('f-rt').value=t.resolutionTime||'';
+  document.getElementById('f-sla').value=t.slaMet||'Pending';
+  document.getElementById('f-esc').value=t.escalated||'No';
+  document.getElementById('f-csat').value=t.csat||'';
+  document.getElementById('f-notes').value=t.notes||'';
+  document.getElementById('f-cust-phone').value=t.customerPhone||'';
+  document.getElementById('f-cust-email').value=t.customerEmail||'';
+  document.getElementById('f-cust-rating-note').value=t.customerRatingNote||'';
+  document.getElementById('f-creator').textContent=t.createdByName||ME.name;
+  setCustRating(+(t.customerRating||0));
+  populateAssignSel();
+  toggleAssignSection();
+  if(t.assignedToId) document.getElementById('f-asn-sel').value=t.assignedToId;
+  const custBox=document.getElementById('custSuggestions');
+  if(custBox) custBox.style.display='none';
+  openModal('taskModal');
+}
+
+async function saveTask() {
+  const cust=document.getElementById('f-cust').value.trim();
+  if(!cust){document.getElementById('f-cust').classList.add('err');toast('Customer name required!','err');return;}
+  document.getElementById('f-cust').classList.remove('err');
+  const catS=document.getElementById('f-cat-s').value, catM=document.getElementById('f-cat-m').value.trim();
+  const category=catS==='__m__'?catM:catS;
+  if(!category){toast('Select or enter a category','err');return;}
+
+  const assignSel=document.getElementById('f-asn-sel');
+  const assignedToId = ME.role==='master' ? (assignSel.value||ME.id) : ME.id;
+  const assignedTo   = ME.role==='master' ? (assignSel.value ? assignSel.options[assignSel.selectedIndex].text : ME.name) : ME.name;
+
+  const task={
+    ticketId:document.getElementById('f-tid').value,
+    date:document.getElementById('f-date').value,
+    time:document.getElementById('f-time').value,
+    customer:cust, channel:document.getElementById('f-ch').value,
+    category, description:document.getElementById('f-desc').value,
+    priority:document.getElementById('f-pri').value,
+    status:document.getElementById('f-stat').value,
+    assignedTo, assignedToId,
+    firstResponse:document.getElementById('f-fr').value,
+    resolutionTime:document.getElementById('f-rt').value,
+    slaMet:document.getElementById('f-sla').value,
+    escalated:document.getElementById('f-esc').value,
+    csat:document.getElementById('f-csat').value,
+    notes:document.getElementById('f-notes').value,
+    customerPhone:document.getElementById('f-cust-phone').value,
+    customerEmail:document.getElementById('f-cust-email').value,
+    customerRating:document.getElementById('f-cust-rating').value,
+    customerRatingNote:document.getElementById('f-cust-rating-note').value,
+    createdById:ME.id, createdByName:ME.name,
+    _requesterId:ME.id, _requesterRole:ME.role
+  };
+
+  if (editTaskId) {
+    const r=await fetch(`api/tasks.php?id=${editTaskId}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(task)});
+    const d=await r.json(); if(!r.ok){toast('❌ '+d.error,'err');return;}
+    toast('Updated ✅','ok');
+  } else {
+    const r=await fetch('api/tasks.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(task)});
+    const d=await r.json(); if(!r.ok){toast('❌ '+d.error,'err');return;}
+    // Notify if assigned to someone else
+    if(assignedToId && assignedToId!==ME.id){
+      const emp=allEmployees.find(e=>e.id===assignedToId);
+      if(emp) await api('api/notifications.php','POST',{
+        empId:assignedToId, empName:emp.name,
+        title:'📋 New Ticket Assigned',
+        message:`Ticket ${task.ticketId} for "${cust}" assigned to you.`,
+        type:'ticket', createdBy:ME.name, taskId:d.id, linkType:'ticket'
+      });
+    }
+    toast('Ticket added ✅','ok');
+  }
+  closeModal('taskModal'); loadTasks(); loadDash(); loadAllTasks();
+  if(ME.role==='master'||ME.role==='hr'){loadMaster();loadCustomers();}
+}
+
+async function reqDel(id,tid) {
+  if(!confirm(`Request delete for ${tid}? Master must approve.`)) return;
+  await api(`api/tasks.php?id=${id}&action=request-delete`,'POST',{requestedBy:ME.name});
+  toast('Delete request sent ⏳','warn'); loadTasks(); loadAllTasks();
+}
+
+// ── CUSTOMER AUTOFILL ─────────────────────────────────────────
+async function searchCustomer(query) {
+  if(!query||query.length<2){const b=document.getElementById('custSuggestions');if(b)b.style.display='none';return;}
+  const results=await api(`api/customers.php?search=${encodeURIComponent(query)}`);
+  const box=document.getElementById('custSuggestions');
+  if(!box) return;
+  if(!results.length){box.style.display='none';return;}
+  box.innerHTML=results.map(c=>`
+    <div class="cust-sug-item" onclick='fillCustomer(${JSON.stringify(c)})'>
+      <div class="cust-sug-name">${c.name}</div>
+      <div class="cust-sug-meta">${c.phone||'No phone'} · ${c.ticket_count||0} tickets · ${c.rating?'⭐'.repeat(+c.rating):'Unrated'}</div>
+    </div>`).join('');
+  box.style.display='block';
+}
+function fillCustomer(c) {
+  document.getElementById('f-cust').value=c.name||'';
+  const ph=document.getElementById('f-cust-phone'); if(ph) ph.value=c.phone||'';
+  const em=document.getElementById('f-cust-email'); if(em) em.value=c.email||'';
+  if(c.rating) setCustRating(+c.rating);
+  const box=document.getElementById('custSuggestions'); if(box) box.style.display='none';
+}
+function setCustRating(val) {
+  custRatingVal=val;
+  const inp=document.getElementById('f-cust-rating'); if(inp) inp.value=val;
+  document.querySelectorAll('#custStarRating .star').forEach((s,i)=>s.classList.toggle('active',i<val));
+  const labels=['','Poor 😠','Below Average 😐','Average 🙂','Good 😊','Excellent 😍'];
+  const lbl=document.getElementById('custRatingLabel'); if(lbl) lbl.textContent=labels[val]||'';
+}
+document.addEventListener('click', e=>{
+  const box=document.getElementById('custSuggestions');
+  if(box&&!box.contains(e.target)&&e.target.id!=='f-cust') box.style.display='none';
+});
+
+// ── LEAVES ────────────────────────────────────────────────────
+async function loadLeaves() {
+  allLeaves=await api('api/leaves.php'); renderLeaves(allLeaves); loadMyLeaveSummary();
+}
+function renderLeaves(list) {
+  const tbody=document.getElementById('leavesTbody'); if(!tbody) return;
+  const isMH=ME.role==='master'||ME.role==='hr';
+  if(!list.length){tbody.innerHTML='<tr class="erow"><td colspan="10">🌿 No leave records.</td></tr>';return;}
+  tbody.innerHTML=list.slice().sort((a,b)=>b.fromDate.localeCompare(a.fromDate)).map((l,i)=>{
+    const sc={Approved:'b-approved',Pending:'b-leave',Rejected:'b-rejected'}[l.status]||'b-leave';
+    return `<tr>
+      <td class="mono" style="color:var(--g400)">${i+1}</td>
+      <td style="font-weight:700">${l.empName||'—'}</td>
+      <td class="mono" style="font-size:11px">${l.fromDate||'—'}</td>
+      <td class="mono" style="font-size:11px">${l.toDate||'—'}</td>
+      <td class="mono" style="font-weight:700;color:var(--blue)">${l.days||'—'}</td>
+      <td><span class="badge" style="background:#f3e8ff;color:#6d28d9">${l.leaveType||'—'}</span></td>
+      <td style="font-size:11.5px;max-width:140px;word-break:break-word">${l.reason||'—'}</td>
+      <td><span class="badge ${sc}">${l.status||'—'}</span></td>
+      <td style="font-size:11px;color:var(--g400)">${l.addedBy||'—'}</td>
+      <td>${isMH?`<div style="display:flex;gap:3px">
+        <button class="btn btn-ghost btn-xs" onclick="editLeave('${l.id}')">✏️</button>
+        <button class="btn btn-danger btn-xs" onclick="delLeave('${l.id}')">🗑️</button>
+      </div>`:'—'}</td>
+    </tr>`;
+  }).join('');
+}
+function filterLeaves() {
+  const s=document.getElementById('lv-s').value.toLowerCase();
+  const mo=document.getElementById('lv-month').value;
+  renderLeaves(allLeaves.filter(l=>(!s||(l.empName||'').toLowerCase().includes(s))&&(!mo||l.fromDate.startsWith(mo))));
+}
+async function loadMyLeaveSummary() {
+  const today=new Date(), month=today.toISOString().slice(0,7);
+  const myLeaves=allLeaves.filter(l=>l.empId===ME.id&&l.fromDate.startsWith(month));
+  const totalDays=myLeaves.reduce((s,l)=>s+(+l.days||0),0);
+  const el=document.getElementById('myLeaveCalendar'); if(!el) return;
+  if(!myLeaves.length){el.innerHTML='<p style="font-size:13px;color:var(--g400)">No leaves this month.</p>';return;}
+  el.innerHTML=`<p style="font-size:13px;color:var(--g600);margin-bottom:10px">Total: <b>${totalDays} days</b></p>`+
+    myLeaves.map(l=>`<div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--g100)">
+      <span>🌿</span>
+      <div style="flex:1"><div style="font-size:12.5px;font-weight:700">${l.fromDate} → ${l.toDate} (${l.days} days)</div>
+      <div style="font-size:11px;color:var(--g400)">${l.leaveType||''} · ${l.reason||''}</div></div>
+      <span class="badge ${{Approved:'b-approved',Pending:'b-leave',Rejected:'b-rejected'}[l.status]||'b-leave'}">${l.status}</span>
+    </div>`).join('');
+}
+function openLeaveModal(item=null) {
+  editLeaveId=item?item.id:null;
+  document.getElementById('lvMT').textContent=item?'Edit Leave':'Add Leave';
+  const sel=document.getElementById('lv-emp');
+  sel.innerHTML=allEmployees.filter(e=>e.role!=='master').map(e=>`<option value="${e.id}" data-name="${e.name}">${e.name}</option>`).join('');
+  if(item){
+    sel.value=item.empId;
+    document.getElementById('lv-from').value=item.fromDate||'';
+    document.getElementById('lv-to').value=item.toDate||'';
+    document.getElementById('lv-days').value=item.days||'';
+    document.getElementById('lv-type').value=item.leaveType||'Sick Leave';
+    document.getElementById('lv-stat').value=item.status||'Approved';
+    document.getElementById('lv-rsn').value=item.reason||'';
+  } else {
+    const today=new Date().toISOString().split('T')[0];
+    document.getElementById('lv-from').value=today;
+    document.getElementById('lv-to').value=today;
+    document.getElementById('lv-days').value='1';
+    document.getElementById('lv-stat').value='Approved';
+    document.getElementById('lv-rsn').value='';
+    document.getElementById('lv-type').value='Sick Leave';
+  }
+  openModal('leaveModal');
+}
+async function editLeave(id){const item=allLeaves.find(l=>l.id===id);if(item)openLeaveModal(item);}
+function calcDays() {
+  const f=document.getElementById('lv-from').value,t=document.getElementById('lv-to').value;
+  if(f&&t){const d=Math.round((new Date(t)-new Date(f))/(86400000))+1;document.getElementById('lv-days').value=Math.max(d,1);}
+}
+async function saveLeave() {
+  const sel=document.getElementById('lv-emp');
+  const empId=sel.value, empName=sel.options[sel.selectedIndex]?.dataset.name||'';
+  const from=document.getElementById('lv-from').value, to=document.getElementById('lv-to').value;
+  if(!empId||!from||!to){toast('Employee and dates required','err');return;}
+  const entry={empId,empName,fromDate:from,toDate:to,days:document.getElementById('lv-days').value,
+    leaveType:document.getElementById('lv-type').value,status:document.getElementById('lv-stat').value,
+    reason:document.getElementById('lv-rsn').value,addedBy:ME.name};
+  if(editLeaveId){
+    const r=await fetch(`api/leaves.php?id=${editLeaveId}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(entry)});
+    const d=await r.json(); if(!r.ok){toast('❌ '+d.error,'err');return;}
+    toast('Updated ✅','ok');
+  } else {
+    await api('api/leaves.php','POST',entry);
+    toast('Leave added ✅','ok');
+  }
+  closeModal('leaveModal'); loadLeaves(); loadDash();
+}
+async function delLeave(id){if(!confirm('Delete?'))return;await api(`api/leaves.php?id=${id}`,'DELETE');toast('Deleted','ok');loadLeaves();loadDash();}
+
+// ── INACTIVE ──────────────────────────────────────────────────
+async function loadInactive(){allInactive=await api('api/inactive.php');renderInactive(allInactive);}
+function renderInactive(list) {
+  const tbody=document.getElementById('inactiveTbody'); if(!tbody) return;
+  if(!list.length){tbody.innerHTML='<tr class="erow"><td colspan="9">🔕 No inactive cases.</td></tr>';return;}
+  tbody.innerHTML=list.map((c,i)=>`<tr>
+    <td class="mono" style="color:var(--g400)">${i+1}</td>
+    <td style="font-weight:700;font-family:var(--mono)">${c.code||'—'}</td>
+    <td class="mono">${c.imei1||'—'}</td><td class="mono">${c.imei2||'—'}</td>
+    <td style="font-size:11px">${c.installDate||'—'}</td>
+    <td style="font-size:11.5px;max-width:150px;word-break:break-word">${c.reason||'—'}</td>
+    <td style="font-weight:600">${c.inactiveBy||'—'}</td>
+    <td class="mono" style="font-size:11px">${c.inactiveDate||'—'}</td>
+    <td><div style="display:flex;gap:3px">
+      <button class="btn btn-ghost btn-xs" onclick="editInactive('${c.id}')">✏️</button>
+      ${ME.role==='master'?`<button class="btn btn-danger btn-xs" onclick="delInactive('${c.id}')">🗑️</button>`:''}
+    </div></td></tr>`).join('');
+}
+function filterInactive(){
+  const s=document.getElementById('ic-s').value.toLowerCase(),dt=document.getElementById('ic-dt').value;
+  renderInactive(allInactive.filter(c=>(!s||[c.code,c.imei1,c.imei2,c.reason,c.inactiveBy].some(f=>(f||'').toLowerCase().includes(s)))&&(!dt||c.inactiveDate===dt)));
+}
+function openInactiveModal(item=null){
+  editIcId=item?item.id:null;
+  document.getElementById('icMT').textContent=item?'Edit':'Add Inactive Case';
+  document.getElementById('ic-code').value=item?.code||'';
+  document.getElementById('ic-imei1').value=item?.imei1||'';
+  document.getElementById('ic-imei2').value=item?.imei2||'';
+  document.getElementById('ic-inst').value=item?.installDate||'';
+  document.getElementById('ic-rsn').value=item?.reason||'';
+  document.getElementById('ic-by').value=ME.name;
+  document.getElementById('ic-dt2').value=item?.inactiveDate||new Date().toISOString().split('T')[0];
+  openModal('inactiveModal');
+}
+async function editInactive(id){const item=allInactive.find(c=>c.id===id);if(item)openInactiveModal(item);}
+async function saveInactive(){
+  const code=document.getElementById('ic-code').value.trim(),rsn=document.getElementById('ic-rsn').value.trim();
+  if(!code||!rsn){toast('Code and Reason required','err');return;}
+  const e={code,imei1:document.getElementById('ic-imei1').value,imei2:document.getElementById('ic-imei2').value,
+    installDate:document.getElementById('ic-inst').value,reason:rsn,
+    inactiveBy:ME.name,inactiveDate:document.getElementById('ic-dt2').value};
+  if(editIcId){
+    const r=await fetch(`api/inactive.php?id=${editIcId}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(e)});
+    const d=await r.json(); if(!r.ok){toast('❌ '+d.error,'err');return;}
+    toast('Updated ✅','ok');
+  } else {
+    await api('api/inactive.php','POST',e);
+    toast('Added ✅','ok');
+  }
+  closeModal('inactiveModal'); loadInactive();
+}
+async function delInactive(id){if(!confirm('Delete?'))return;await api(`api/inactive.php?id=${id}`,'DELETE');toast('Deleted','ok');loadInactive();}
+
+// ── NUMBER ASSIGNMENTS ────────────────────────────────────────
+async function loadNumbers(){
+  allNumbers=await api('api/numbers.php');
+  const today=new Date().toISOString().split('T')[0];
+  const todayA=await api(`api/assignments.php?date=${today}`);
+  const takenIds=todayA.filter(a=>a.empId!==ME.id).map(a=>a.numberId);
+  const sel=document.getElementById('na-num'); if(!sel) return;
+  const cur=sel.value;
+  sel.innerHTML='<option value="">— Select a number —</option>'+allNumbers.map(n=>{
+    const isTaken=takenIds.includes(n.id);
+    const takenBy=isTaken?todayA.find(a=>a.numberId===n.id)?.empName:'';
+    return `<option value="${n.id}" data-num="${n.number}"${n.id===cur?' selected':''}${isTaken?' disabled':''}>
+      ${n.number}${n.label?' ('+n.label+')':''}${isTaken?' — Taken by '+takenBy:''}
+    </option>`;
+  }).join('');
+}
+async function loadAssignments(){
+  const date=document.getElementById('na-date')?.value||new Date().toISOString().split('T')[0];
+  allAssignments=await api(`api/assignments.php?date=${date}`);
+  renderNaGrid(allAssignments,date);
+  const mine=allAssignments.find(a=>a.empId===ME.id);
+  const myNum=document.getElementById('na-num');
+  if(mine&&myNum){for(let i=0;i<myNum.options.length;i++){if(myNum.options[i].value===mine.numberId){myNum.selectedIndex=i;break;}}}
+  const st=document.getElementById('myAssignmentStatus');
+  if(st) st.textContent=mine?`✅ Your number today: ${mine.number}`:'No number assigned yet today.';
+}
+function renderNaGrid(assignments,date){
+  const grid=document.getElementById('naGrid');
+  if(grid){
+    grid.innerHTML=assignments.length
+      ?assignments.map(a=>`<div class="na-card"><div class="na-emp">${a.empName}</div><div class="na-num">${a.number}</div><div class="na-lbl">${a.label||''} · ${date}</div></div>`).join('')
+      :'<p style="color:var(--g400);font-size:13px">No numbers assigned yet.</p>';
+  }
+  const nmEl=document.getElementById('nmAssignments');
+  if(nmEl){
+    nmEl.innerHTML=assignments.length
+      ?assignments.map(a=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--g100)">
+        <div style="display:flex;align-items:center;gap:9px">
+          <div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--purple));display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:white">${a.empName.charAt(0)}</div>
+          <div><div style="font-size:12.5px;font-weight:700">${a.empName}</div><div style="font-size:11px;color:var(--g400)">${a.label||''}</div></div>
+        </div>
+        <span style="font-family:var(--mono);font-weight:800;color:var(--blue);font-size:15px">${a.number}</span>
+      </div>`).join('')
+      :'<p style="color:var(--g400);font-size:13px">No assignments today.</p>';
+  }
+}
+async function saveMyAssignment(){
+  const sel=document.getElementById('na-num');
+  const numberId=sel.value,numberVal=sel.options[sel.selectedIndex]?.dataset.num||'';
+  const label=sel.options[sel.selectedIndex]?.text.split('—')[0].trim()||'';
+  const date=document.getElementById('na-date').value;
+  if(!numberId){toast('Please select a number','err');return;}
+  const r=await fetch('api/assignments.php',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({empId:ME.id,empName:ME.name,numberId,number:numberVal,label,date})});
+  const d=await r.json();
+  if(!r.ok){toast('❌ '+d.error,'err');return;}
+  toast('Number saved ✅','ok'); loadAssignments(); loadMyTodayNumber();
+}
+async function loadMyTodayNumber(){
+  const today=new Date().toISOString().split('T')[0];
+  try {
+    const a=await api(`api/assignments.php?date=${today}`);
+    const mine=a.find(x=>x.empId===ME.id);
+    const existing=document.getElementById('myTodayNumberBadge');
+    if(existing) existing.remove();
+    if(mine){
+      const badge=document.createElement('div');
+      badge.id='myTodayNumberBadge';
+      badge.className='my-number-badge';
+      badge.innerHTML=`<div><div class="lbl">📱 Your Number Today</div><div class="num">${mine.number}</div><div class="lbl">${mine.label||''}</div></div>`;
+      const frpBar=document.getElementById('frpBar');
+      if(frpBar) frpBar.parentNode.insertBefore(badge,frpBar.nextSibling);
+    }
+  } catch(e) {}
+}
+async function loadNumbersList(){
+  allNumbers=await api('api/numbers.php');
+  const el=document.getElementById('numbersList'); if(!el) return;
+  el.innerHTML=allNumbers.length
+    ?allNumbers.map(n=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--g100)">
+      <div><span style="font-family:var(--mono);font-weight:700;color:var(--navy)">${n.number}</span>
+      ${n.label?`<span style="font-size:11px;color:var(--g400);margin-left:6px">${n.label}</span>`:''}</div>
+      <button class="btn btn-danger btn-xs" onclick="delNumber('${n.id}')">🗑️</button>
+    </div>`).join('')
+    :'<p style="color:var(--g400);font-size:13px">No numbers added yet.</p>';
+}
+async function addNumber(){
+  const v=document.getElementById('num-add-val').value.trim();
+  if(!v){toast('Enter a number','err');return;}
+  await api('api/numbers.php','POST',{number:v,label:document.getElementById('num-add-lbl').value.trim()});
+  document.getElementById('num-add-val').value='';document.getElementById('num-add-lbl').value='';
+  toast('Added ✅','ok'); loadNumbersList(); loadNumbers();
+}
+async function delNumber(id){if(!confirm('Delete?'))return;await api(`api/numbers.php?id=${id}`,'DELETE');toast('Deleted','ok');loadNumbersList();loadNumbers();}
+
+// ── ISSUE GUIDE ───────────────────────────────────────────────
+async function loadGuide(){allGuide=await api('api/issueguide.php');renderGuide(allGuide);}
+function renderGuide(list){
+  const el=document.getElementById('guideList'); if(!el) return;
+  if(!list.length){el.innerHTML='<div style="text-align:center;padding:44px;color:var(--g400)">📖 No guides yet.'+(ME.role==='master'?' Click "+ Add Guide".':'')+'</div>';return;}
+  const ec={Yes:'#fee2e2|#b91c1c',No:'#dcfce7|#15803d',Sometimes:'#fef9c3|#92400e'};
+  el.innerHTML=list.map(g=>{
+    const[bg,col]=(ec[g.escalation]||'#f1f5f9|#555').split('|');
+    return `<div class="ig-row"><div style="flex:1;min-width:0">
+      <div class="ig-cat">${g.category||'—'}</div><div class="ig-sub">${g.subCategory||'—'}</div>
+      <div class="ig-meta">⏱ ${g.resolutionTime||'—'} · Escalate: <span class="badge" style="background:${bg};color:${col}">${g.escalation||'—'}</span></div>
+      <div class="ig-resp">💬 ${g.response||'—'}</div></div>
+      ${ME.role==='master'?`<div style="display:flex;flex-direction:column;gap:3px;flex-shrink:0">
+        <button class="btn btn-ghost btn-xs" onclick="editGuide('${g.id}')">✏️</button>
+        <button class="btn btn-danger btn-xs" onclick="delGuide('${g.id}')">🗑️</button>
+      </div>`:''}
+    </div>`;
+  }).join('');
+}
+function filterGuide(){const s=document.getElementById('ig-s').value.toLowerCase();renderGuide(allGuide.filter(g=>[g.category,g.subCategory,g.response].some(f=>(f||'').toLowerCase().includes(s))));}
+function openGuideModal(item=null){
+  editGuideId=item?item.id:null;
+  document.getElementById('guideMT').textContent=item?'Edit Guide':'Add Issue Guide';
+  document.getElementById('g-cat').value=item?.category||'';document.getElementById('g-sub').value=item?.subCategory||'';
+  document.getElementById('g-time').value=item?.resolutionTime||'';document.getElementById('g-esc').value=item?.escalation||'No';
+  document.getElementById('g-resp').value=item?.response||'';openModal('guideModal');
+}
+async function editGuide(id){const item=allGuide.find(g=>g.id===id);if(item)openGuideModal(item);}
+async function saveGuide(){
+  const cat=document.getElementById('g-cat').value.trim(),resp=document.getElementById('g-resp').value.trim();
+  if(!cat||!resp){toast('Category and Response required','err');return;}
+  const e={category:cat,subCategory:document.getElementById('g-sub').value,
+    resolutionTime:document.getElementById('g-time').value,escalation:document.getElementById('g-esc').value,response:resp};
+  if(editGuideId){
+    const r=await fetch(`api/issueguide.php?id=${editGuideId}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(e)});
+    const d=await r.json(); if(!r.ok){toast('❌ '+d.error,'err');return;}
+    toast('Updated ✅','ok');
+  } else {
+    await api('api/issueguide.php','POST',e);toast('Added ✅','ok');
+  }
+  closeModal('guideModal'); loadGuide();
+}
+async function delGuide(id){if(!confirm('Delete?'))return;await api(`api/issueguide.php?id=${id}`,'DELETE');toast('Deleted','ok');loadGuide();}
+
+// ── MASTER DASHBOARD ──────────────────────────────────────────
+async function loadMaster(){
+  const date=document.getElementById('m-dt').value, empId=document.getElementById('m-emp').value;
+  let qs=[]; if(date)qs.push(`date=${date}`); if(empId)qs.push(`empId=${empId}`);
+  const stats=await api('api/stats.php'+(qs.length?'?'+qs.join('&'):''));
+  const tasks=await api('api/tasks.php'+(qs.length?'?'+qs.join('&'):''));
+  const allT=await api('api/tasks.php');
+  const sel=document.getElementById('m-emp'); const cv=sel.value;
+  sel.innerHTML='<option value="">All Employees</option>'+allEmployees.filter(e=>e.role!=='master').map(e=>`<option value="${e.id}"${e.id===cv?' selected':''}>${e.name}</option>`).join('');
+  document.getElementById('masterKpi').innerHTML=[
+    {l:'Total',v:stats.total,c:'blue',i:'📥'},{l:'Resolved',v:stats.resolved,c:'green',i:'✅'},
+    {l:'Escalated',v:stats.escalated,c:'red',i:'🚨'},{l:'Del Requests',v:stats.pendingDelete,c:'orange',i:'⏳'},
+    {l:'Inactive',v:stats.inactiveCases,c:'purple',i:'🔕'},{l:'CSAT',v:stats.avgCsat,c:'cyan',i:'⭐'},
+    {l:'Employees',v:stats.totalEmployees,c:'pink',i:'👥'},
+  ].map(k=>`<div class="kpi ${k.c}"><div class="kpi-icon">${k.i}</div><div class="kpi-label">${k.l}</div><div class="kpi-val">${k.v}</div></div>`).join('');
+  const pending=allT.filter(t=>t.pendingDelete);
+  const pdc=document.getElementById('pendingDelCount');
+  if(pending.length){pdc.style.display='inline';pdc.textContent=pending.length;}else pdc.style.display='none';
+  document.getElementById('masterDel').innerHTML=pending.length
+    ?pending.map(t=>`<div style="background:#fff5f5;border:1px solid #fecaca;border-radius:9px;padding:11px;margin-bottom:8px">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:7px">
+        <div><span style="font-weight:800;font-family:var(--mono)">${t.ticketId||'—'}</span>
+        <span style="font-size:11px;color:var(--g600);margin-left:7px">${t.customer||'—'}</span>
+        <div style="font-size:10.5px;color:var(--g400);margin-top:2px">By <b>${t.deleteRequestedBy||'—'}</b></div></div>
+        <div style="display:flex;gap:5px">
+          <button class="btn btn-success btn-sm" onclick="approveDel('${t.id}')">✅ Approve</button>
+          <button class="btn btn-ghost btn-sm" onclick="rejectDel('${t.id}')">↩️ Reject</button>
+        </div></div></div>`).join('')
+    :'<div style="text-align:center;color:var(--g400);padding:20px;font-size:13px">No pending requests</div>';
+  const ep=allEmployees.filter(e=>e.role!=='master').map(e=>{
+    const mt=allT.filter(t=>t.createdById===e.id);
+    return{name:e.name,total:mt.length,resolved:mt.filter(t=>t.status==='Resolved').length};
+  }).sort((a,b)=>b.total-a.total);
+  document.getElementById('masterEmpPerf').innerHTML=ep.length
+    ?ep.map(e=>`<div style="display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid var(--g100)">
+      <div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--purple));display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:white">${e.name.charAt(0)}</div>
+      <div style="flex:1"><div style="font-size:12px;font-weight:700">${e.name}</div><div style="font-size:10.5px;color:var(--g400)">${e.total} tickets · ${e.resolved} resolved</div></div>
+      <span class="badge b-resolved">${e.total}</span></div>`).join('')
+    :'<div style="text-align:center;color:var(--g400);padding:20px;font-size:13px">No data</div>';
+  const tbody=document.getElementById('masterTbody'); if(!tbody) return;
+  if(!tasks.length){tbody.innerHTML='<tr class="erow"><td colspan="11">No tickets</td></tr>';return;}
+  tbody.innerHTML=tasks.map((t,i)=>`<tr data-task-id="${t.id}" style="${t.pendingDelete?'background:#fff5f5;':''}">
+    <td class="mono" style="color:var(--g400)">${i+1}</td>
+    <td class="mono" style="font-weight:700">${t.ticketId||'—'}</td>
+    <td class="mono" style="font-size:10px">${t.date||''}</td>
+    <td style="font-weight:600;font-size:11px">${t.createdByName||'—'}</td>
+    <td style="font-size:11px;color:var(--blue);font-weight:600">${t.assignedTo||t.createdByName||'—'}</td>
+    <td style="font-weight:600">${t.customer||'—'}</td>
+    <td style="font-size:11px;color:var(--g600)">${t.category||'—'}</td>
+    <td>${pDot(t.priority)}</td><td>${stBadge(t.status)}</td>
+    <td class="${scls(t.slaMet)}" style="font-size:11px;font-weight:700">${t.slaMet||'—'}</td>
+    <td><div style="display:flex;gap:3px">
+      <button class="btn btn-ghost btn-xs" onclick="editTask('${t.id}')">✏️</button>
+      ${t.pendingDelete
+        ?`<button class="btn btn-success btn-xs" onclick="approveDel('${t.id}')">✅</button><button class="btn btn-ghost btn-xs" onclick="rejectDel('${t.id}')">↩️</button>`
+        :`<button class="btn btn-danger btn-xs" onclick="masterDel('${t.id}')">🗑️</button>`}
+    </div></td></tr>`).join('');
+}
+async function approveDel(id){if(!confirm('Permanently delete?'))return;await api(`api/tasks.php?id=${id}`,'DELETE');toast('Deleted ✅','ok');loadMaster();loadTasks();loadAllTasks();}
+async function rejectDel(id){await api(`api/tasks.php?id=${id}&action=reject-delete`,'POST',{});toast('Rejected','warn');loadMaster();loadTasks();}
+async function masterDel(id){if(!confirm('Delete?'))return;await api(`api/tasks.php?id=${id}`,'DELETE');toast('Deleted','ok');loadMaster();loadTasks();loadAllTasks();}
+
+// ── ASSIGN TASK ───────────────────────────────────────────────
+function openAssignModal(){
+  const sel=document.getElementById('assign-emp-sel');
+  sel.innerHTML='<option value="">— Select Employee —</option>'+
+    allEmployees.filter(e=>e.role!=='master').map(e=>`<option value="${e.id}" data-name="${e.name}">${e.name}</option>`).join('');
+  document.getElementById('assign-msg').value='';
+  document.getElementById('assign-pri').value='Normal';
+  openModal('assignModal');
+}
+async function sendAssignment(){
+  const sel=document.getElementById('assign-emp-sel');
+  const empId=sel.value, empName=sel.options[sel.selectedIndex]?.dataset.name||'';
+  const msg=document.getElementById('assign-msg').value.trim();
+  const pri=document.getElementById('assign-pri').value;
+  if(!empId||!msg){toast('Select employee and enter message','err');return;}
+  const taskRes=await api('api/tasks.php?type=assigned','POST',{
+    title:`Task from ${ME.name}`,description:msg,priority:pri,
+    assignedToId:empId,assignedToName:empName,assignedBy:ME.name
+  });
+  const newTaskId=taskRes.id||'';
+  await api('api/notifications.php','POST',{
+    empId,empName,title:`📌 Task Assigned [${pri}]`,message:msg,
+    type:'task',createdBy:ME.name,taskId:newTaskId,linkType:'assigned_task'
+  });
+  toast(`Task sent to ${empName} ✅`,'ok');
+  closeModal('assignModal'); loadAllTasks();
+}
+
+// ── EMPLOYEES ─────────────────────────────────────────────────
+async function loadEmployees(){
+  allEmployees=await api('api/employees.php');
+  const grid=document.getElementById('empGrid'); if(!grid) return;
+  const staff=allEmployees.filter(e=>e.role!=='master');
+  if(!staff.length){grid.innerHTML='<p style="color:var(--g400)">No employees yet.</p>';return;}
+  grid.innerHTML=staff.map(e=>`<div class="ec">
+    <div class="eav">${e.photo?`<img src="${e.photo}" alt="">`:`${e.name.charAt(0).toUpperCase()}`}</div>
+    <div class="ei" style="flex:1;min-width:0">
+      <div class="nm">${e.name}</div><div class="eid">${e.id} · @${e.username||'—'}</div>
+      <div class="ed">${e.dept||'—'} · ${e.phone||'—'}</div>
+    </div>
+    <div class="eacts">
+      <button class="btn btn-ghost btn-xs" onclick="openEmpModal('${e.id}')">✏️</button>
+      <button class="btn btn-primary btn-xs" onclick="showId('${e.id}')">🪪</button>
+    </div></div>`).join('');
+}
+function handlePhoto(input){
+  const f=input.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=e=>{curPhoto=e.target.result;const img=document.getElementById('phPrev');img.src=curPhoto;img.classList.add('has');document.getElementById('phpl').style.display='none';};
+  r.readAsDataURL(f);
+}
+function clearPhoto(){
+  curPhoto='';const img=document.getElementById('phPrev');img.src='';img.classList.remove('has');
+  document.getElementById('phpl').style.display='block';document.getElementById('phInput').value='';
+}
+function openEmpModal(id=null){
+  editEmpId=id; const e=id?allEmployees.find(x=>x.id===id):null;
+  document.getElementById('empMT').textContent=e?'Edit Employee':'Add Employee';
+  document.getElementById('e-nm').value=e?.name||'';
+  document.getElementById('e-user').value=e?.username||'';
+  document.getElementById('e-pass').value=e?.password||'';
+  document.getElementById('e-dept').value=e?.dept||'';
+  document.getElementById('e-role').value=e?.role||'employee';
+  document.getElementById('e-ph').value=e?.phone||'';
+  document.getElementById('e-em').value=e?.email||'';
+  document.getElementById('e-jd').value=e?.joined||new Date().toISOString().split('T')[0];
+  document.getElementById('e-act').value=e?.active===false?'false':'true';
+  curPhoto=e?.photo||'';
+  const img=document.getElementById('phPrev');
+  if(curPhoto){img.src=curPhoto;img.classList.add('has');document.getElementById('phpl').style.display='none';}
+  else{img.src='';img.classList.remove('has');document.getElementById('phpl').style.display='block';}
+  openModal('empModal');
+}
+async function saveEmployee(){
+  const nm=document.getElementById('e-nm').value.trim();
+  const user=document.getElementById('e-user').value.trim();
+  const pass=document.getElementById('e-pass').value;
+  if(!nm||!user||!pass){toast('Name, username and password required','err');return;}
+  const emp={name:nm,username:user,password:pass,dept:document.getElementById('e-dept').value,
+    role:document.getElementById('e-role').value,phone:document.getElementById('e-ph').value,
+    email:document.getElementById('e-em').value,joined:document.getElementById('e-jd').value,
+    active:document.getElementById('e-act').value==='true',photo:curPhoto};
+  if(editEmpId){
+    const r=await fetch(`api/employees.php?id=${editEmpId}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(emp)});
+    const d=await r.json(); if(!r.ok){toast('❌ '+d.error,'err');return;}
+    toast('Updated ✅','ok');
+  } else {
+    const r=await fetch('api/employees.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(emp)});
+    const d=await r.json(); if(!r.ok){toast('❌ '+d.error,'err');return;}
+    toast('Employee added ✅','ok');
+  }
+  closeModal('empModal'); loadEmployees();
+}
+function showId(id){
+  const e=allEmployees.find(x=>x.id===id); if(!e) return;
+  const av=e.photo?`<div class="idc-av"><img src="${e.photo}" alt=""></div>`:`<div class="idc-av">${e.name.charAt(0).toUpperCase()}</div>`;
+  document.getElementById('idContent').innerHTML=`
+    <div class="idc">
+      <div class="idc-hdr"><div class="idc-co">Yogic Software Pvt Ltd</div>
+      ${av}<div class="idc-nm">${e.name}</div><div class="idc-id">${e.id}</div></div>
+      <div class="idc-body">
+        <div class="idc-row"><span class="ll">Username</span><span class="vv">@${e.username||'—'}</span></div>
+        <div class="idc-row"><span class="ll">Department</span><span class="vv">${e.dept||'—'}</span></div>
+        <div class="idc-row"><span class="ll">Role</span><span class="vv">${e.role==='hr'?'HR':e.role==='master'?'Master Admin':'Support Executive'}</span></div>
+        <div class="idc-row"><span class="ll">Phone</span><span class="vv">${e.phone||'—'}</span></div>
+        <div class="idc-row"><span class="ll">Email</span><span class="vv">${e.email||'—'}</span></div>
+        <div class="idc-row"><span class="ll">Joined</span><span class="vv">${e.joined||'—'}</span></div>
+      </div>
+      <div class="idc-foot">ID: ${e.id} · Yogic Software Pvt Ltd · ${new Date().getFullYear()}</div>
+    </div>`;
+  openModal('idModal');
+}
+function printId(){
+  const c=document.getElementById('idContent').innerHTML;
+  const w=window.open('','_blank');
+  w.document.write(`<!DOCTYPE html><html><head><title>ID Card</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>body{font-family:'Plus Jakarta Sans',sans-serif;display:flex;justify-content:center;padding:40px;background:#edf2fb;}
+  .idc{width:310px;border-radius:14px;overflow:hidden;box-shadow:0 8px 40px rgba(0,0,0,.2);background:white;}
+  .idc-hdr{background:linear-gradient(135deg,#0f1b35,#1e4080);padding:20px 18px 16px;text-align:center;color:white;}
+  .idc-co{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;opacity:.6;margin-bottom:10px;}
+  .idc-av{width:66px;height:66px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#8b5cf6);display:flex;align-items:center;justify-content:center;font-size:27px;font-weight:800;color:white;margin:0 auto 9px;border:2.5px solid rgba(255,255,255,.2);overflow:hidden;}
+  .idc-av img{width:100%;height:100%;object-fit:cover;}
+  .idc-nm{font-size:17px;font-weight:800;}.idc-id{font-size:11px;opacity:.6;margin-top:2px;}
+  .idc-body{padding:14px 18px;}.idc-row{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #f1f5f9;font-size:12px;}.idc-row:last-child{border-bottom:none;}
+  .ll{color:#94a3b8;font-weight:600;}.vv{font-weight:700;color:#1e293b;}
+  .idc-foot{background:#f8fafc;padding:8px 18px;text-align:center;font-size:9px;color:#94a3b8;}</style>
+  </head><body>${c}</body></html>`);
+  w.document.close(); w.print();
+}
+
+// ── CUSTOMER DB ───────────────────────────────────────────────
+async function loadCustomers(){
+  allCustomers=await api('api/customers.php'); renderCustomers(allCustomers);
+}
+function renderCustomers(list){
+  const tbody=document.getElementById('customersTbody'); if(!tbody) return;
+  if(!list.length){tbody.innerHTML='<tr class="erow"><td colspan="9">No customers yet.</td></tr>';return;}
+  tbody.innerHTML=list.map((c,i)=>`<tr>
+    <td class="mono" style="color:var(--g400)">${i+1}</td>
+    <td style="font-weight:700">${c.name||'—'}</td>
+    <td class="mono">${c.phone||'—'}</td>
+    <td style="font-size:11.5px">${c.email||'—'}</td>
+    <td class="mono" style="font-weight:700;color:var(--blue)">${c.ticket_count||0}</td>
+    <td class="mono" style="font-size:11px">${c.last_ticket||'—'}</td>
+    <td>${c.rating?'⭐'.repeat(+c.rating):'—'}</td>
+    <td style="font-size:11.5px;color:var(--g600)">${c.rating_note||'—'}</td>
+    <td>${ME.role==='master'?`<button class="btn btn-danger btn-xs" onclick="deleteCustomer('${c.id}','${(c.name||'').replace(/'/g,"\\'")}')">🗑️</button>`:'—'}</td>
+  </tr>`).join('');
+}
+function filterCustomers(){
+  const s=document.getElementById('cdb-s').value.toLowerCase();
+  renderCustomers(allCustomers.filter(c=>(c.name||'').toLowerCase().includes(s)||(c.phone||'').includes(s)));
+}
+async function deleteCustomer(id,name){
+  if(!confirm(`Delete customer "${name}"?\nData kept for records (soft delete).`)) return;
+  await api(`api/customers.php?id=${id}`,'DELETE',{});
+  toast('Customer deleted','ok'); loadCustomers();
+}
+
+// ── SESSIONS ──────────────────────────────────────────────────
+async function loadSessions(){
+  const empId=document.getElementById('ses-emp').value, date=document.getElementById('ses-dt').value;
+  const sel=document.getElementById('ses-emp'); const cv=sel.value;
+  sel.innerHTML='<option value="">All Employees</option>'+allEmployees.filter(e=>e.role!=='master').map(e=>`<option value="${e.id}"${e.id===cv?' selected':''}>${e.name}</option>`).join('');
+  let qs=[]; if(empId) qs.push(`empId=${empId}`); if(date) qs.push(`date=${date}`);
+  const sessions=await api('api/sessions.php'+(qs.length?'?'+qs.join('&'):''));
+  const tbody=document.getElementById('sessionsTbody'); if(!tbody) return;
+  if(!sessions.length){tbody.innerHTML='<tr class="erow"><td colspan="7">No session data</td></tr>';return;}
+  tbody.innerHTML=sessions.slice().reverse().map((s,i)=>{
+    const li=new Date(s.loginTime), lo=s.logoutTime?new Date(s.logoutTime):null;
+    return `<tr><td class="mono" style="color:var(--g400)">${i+1}</td>
+      <td style="font-weight:700">${s.empName}</td>
+      <td class="mono" style="font-size:10.5px">@${s.empUsername||'—'}</td>
+      <td class="mono" style="font-size:11px">${li.toLocaleString('en-IN')}</td>
+      <td class="mono" style="font-size:11px">${lo?lo.toLocaleString('en-IN'):'<span style="color:var(--green)">Active</span>'}</td>
+      <td class="mono" style="font-size:11px">${lo?msHM(lo-li):'—'}</td>
+      <td>${lo?'<span class="badge b-closed">Logged Out</span>':'<span class="badge b-resolved"><span class="odot"></span>Online</span>'}</td></tr>`;
+  }).join('');
+}
+
+// ── EXCEL EXPORTS ─────────────────────────────────────────────
+async function exportExcel(type){
+  let rows=[], headers=[];
+  if(type==='tasks'||type==='mine'||type==='master'){
+    let tasks=expCache.length?expCache:allTasks;
+    if(type==='mine') tasks=allTasks.filter(t=>t.createdById===ME.id||t.assignedTo===ME.name);
+    if(type==='master') tasks=await api('api/tasks.php');
+    if(!tasks.length){toast('No tasks to export','warn');return;}
+    headers=['#','Ticket ID','Date','Time','Created By','Assigned To','Channel','Customer','Category','Priority','Status','SLA Met','CSAT','Description','Notes'];
+    rows=tasks.map((t,i)=>[i+1,t.ticketId||'',t.date||'',t.time||'',t.createdByName||'',t.assignedTo||'',t.channel||'',t.customer||'',t.category||'',t.priority||'',t.status||'',t.slaMet||'',t.csat||'',t.description||'',t.notes||'']);
+  } else if(type==='allTasks'){
+    const all=[
+      ...allUnifiedTasks.map((t,i)=>[i+1,'Ticket',t.ticketId||'',t.date||'',t.createdByName||'',t.assignedTo||'',t.customer||'',t.category||'',t.priority||'',t.status||'']),
+      ...allUnifiedAssigned.map((t,i)=>[allUnifiedTasks.length+i+1,'Assigned Task',t.title||'',t.created_at?.slice(0,10)||'',t.assignedBy||'',t.assignedToName||'',t.description||'','',t.priority||'',t.status||''])
+    ];
+    if(!all.length){toast('No tasks to export','warn');return;}
+    headers=['#','Type','ID/Title','Date','By','Assigned To','Customer/Desc','Category','Priority','Status'];
+    rows=all;
+  } else if(type==='leaves'){
+    const leaves=await api('api/leaves.php');
+    if(!leaves.length){toast('No leaves to export','warn');return;}
+    headers=['#','Employee','From','To','Days','Type','Reason','Status','Added By'];
+    rows=leaves.map((l,i)=>[i+1,l.empName||'',l.fromDate||'',l.toDate||'',l.days||'',l.leaveType||'',l.reason||'',l.status||'',l.addedBy||'']);
+  } else if(type==='inactive'){
+    const inactive=await api('api/inactive.php');
+    if(!inactive.length){toast('No inactive cases to export','warn');return;}
+    headers=['#','Code','IMEI 1','IMEI 2','Install Date','Reason','Inactive By','Date'];
+    rows=inactive.map((c,i)=>[i+1,c.code||'',c.imei1||'',c.imei2||'',c.installDate||'',c.reason||'',c.inactiveBy||'',c.inactiveDate||'']);
+  } else if(type==='customers'){
+    if(!allCustomers.length){toast('No customers to export','warn');return;}
+    headers=['#','Name','Phone','Email','Tickets','Last Ticket','Rating','Rating Note'];
+    rows=allCustomers.map((c,i)=>[i+1,c.name||'',c.phone||'',c.email||'',c.ticket_count||0,c.last_ticket||'',c.rating||'',c.rating_note||'']);
+  }
+  if(!rows.length){toast('Nothing to export','warn');return;}
+  const esc=v=>`"${String(v).replace(/"/g,'""')}"`;
+  const csv=[headers,...rows].map(r=>r.map(esc).join(',')).join('\r\n');
+  const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download=`Yogic_${type}_${new Date().toISOString().split('T')[0]}.csv`;
+  a.click(); URL.revokeObjectURL(url);
+  toast('📥 Downloaded!','ok');
+}
+
+// ── HELPERS ───────────────────────────────────────────────────
+function tc(el){const p=el.selectionStart;el.value=el.value.replace(/\b\w/g,c=>c.toUpperCase());el.setSelectionRange(p,p);}
+function stBadge(s){const m={'Open':'b-open','In Progress':'b-progress','Resolved':'b-resolved','Escalated':'b-escalated','Pending Customer':'b-pending','Closed':'b-closed','Pending':'b-pending','Done':'b-resolved'};return`<span class="badge ${m[s]||''}">${s||'—'}</span>`;}
+function pDot(p){const m={Critical:'dc',High:'dh',Medium:'dm',Low:'dl'};return p?`<span class="pdot"><span class="dot ${m[p]||''}"></span>${p}</span>`:p||'—';}
+function scls(v){return v==='Yes'?'sy':v==='No'?'sn':'';}
+function cEm(c){return{Phone:'📞',Chat:'💬',Email:'📧',WhatsApp:'📱','Social Media':'🌐','Walk-in':'🚶'}[c]||'📋';}
+function fmtDate(iso){if(!iso)return'—';try{return new Date(iso).toLocaleString('en-IN');}catch{return iso;}}
+function msHM(ms){const h=Math.floor(ms/3600000),m=Math.floor((ms%3600000)/60000);return`${h}h ${m}m`;}
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function toast(m,t='ok'){const el=document.getElementById('toast');el.textContent=m;el.className=`toast ${t} show`;setTimeout(()=>el.classList.remove('show'),3200);}
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');}));
+const xs=document.createElement('style');xs.textContent='.sy{color:#15803d;font-weight:700}.sn{color:#b91c1c;font-weight:700}';document.head.appendChild(xs);
+</script>
+</body>
+</html>
